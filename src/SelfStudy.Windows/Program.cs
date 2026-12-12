@@ -1,3 +1,5 @@
+using SelfStudy.Core.Records;
+using SelfStudy.Gui.Common;
 using SelfStudy.Windows.Shell;
 
 namespace SelfStudy.Windows;
@@ -9,7 +11,11 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => ReportUnhandled(e.Exception);
-        Application.Run(new MainForm());
+        AppBranding.Icon = AppIcon.Load();
+
+        var services = new AppServices(AppPaths.WordsPath, new RecordStore(AppPaths.RecordPath));
+        services.LoadWords();
+        Application.Run(new MainForm(services));
     }
 
     /// <summary>처리되지 않은 오류: 알리고 전체 내용은 exe 옆 logs\error.log에 덧붙임</summary>
