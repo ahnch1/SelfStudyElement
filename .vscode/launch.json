@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "SelfStudy (Debug)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Debug",
+            "program": "${workspaceFolder}/src/SelfStudy.Windows/bin/Debug/net8.0-windows/selfstudy.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/src/SelfStudy.Windows/bin/Debug/net8.0-windows",
+            "console": "internalConsole",
+            "stopAtEntry": false
+        },
+        {
+            "name": "SelfStudy (Build)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Build",
+            "program": "${workspaceFolder}/src/SelfStudy.Windows/bin/Build/net8.0-windows/selfstudy.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/src/SelfStudy.Windows/bin/Build/net8.0-windows",
+            "console": "internalConsole",
+            "stopAtEntry": false
+        }
+    ]
+}
