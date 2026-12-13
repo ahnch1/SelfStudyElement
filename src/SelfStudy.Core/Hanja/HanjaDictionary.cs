@@ -1,0 +1,104 @@
+using System.Text.Json;
+
+namespace SelfStudy.Core.Hanja;
+
+/// <summary>한자 사전 (hanja.json). 대표음 가나다 순, 같은 음은 쉬운 급수부터</summary>
+public sealed class HanjaDictionary
+{
+    public const string FileName = "hanja.json";
+
+    static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    readonly Dictionary<string, HanjaEntry> byChar = [];
+
+    public IReadOnlyList<HanjaEntry> Entries { get; }
+
+    public HanjaDictionary(IEnumerable<HanjaEntry> entries)
+    {
+        Entries = entries
+            .OrderBy(e => e.Sound, StringComparer.Ordinal) // 한글 음절은 코드 순서 = 가나다 순
+            .ThenBy(e => e.LevelInfo.Difficulty)
+            .ToList();
+        foreach (var e in Entries) byChar.TryAdd(e.Char, e);
+    }
+
+    public static HanjaDictionary Empty { get; } = new([]);
+
+    public static HanjaDictionary Load(string path)
+    {
+        if (!File.Exists(path)) throw new HanjaDictionaryException($"한자 사전 파일이 없어요: {path}");
+        return Parse(File.ReadAllText(path));
+    }
+
+    /// <summary>JSON 배열을 읽음. 한자가 빈 항목은 건너뛰고 앞뒤 공백을 정리</summary>
+    public static HanjaDictionary Parse(string json)
+    {
+        List<HanjaEntry?>? raw;
+        try { raw = JsonSerializer.Deserialize<List<HanjaEntry?>>(json, Options); }
+        catch (JsonException ex) { throw new HanjaDictionaryException($"한자 사전 파일 형식이 잘못됐어요 (줄 {ex.LineNumber + 1}): {ex.Message}", ex); }
+
+        return new HanjaDictionary((raw ?? [])
+            .Where(e => e is not null && !string.IsNullOrWhiteSpace(e.Char))
+            .Select(e => e! with
+            {
+                Char = e.Char.Trim(),
+                Sound = e.Sound?.Trim() ?? "",
+                Level = e.Level?.Trim() ?? "",
+                Reading = e.Reading?.Trim() ?? "",
+                Radical = e.Radical?.Trim() ?? "",
+                Long = e.Long?.Trim() ?? "",
+            }));
+    }
+
+    public HanjaEntry? Find(string hanja) => byChar.GetValueOrDefault(hanja);
+
+    /// <summary>부수의 훈음 (부수 글자가 사전에 있으면, 예: 宀 → "집 면")</summary>
+    public string? RadicalReading(HanjaEntry e) => Find(e.Radical)?.Reading;
+
+    /// <summary>
+    /// 한글(또는 한자)로 찾기. 순서: 한자 글자 → 대표음 같음 → 초성 같음 (ㄱ, ㄴ …)
+    /// → 훈이 같음 (집 → 집 가) → 훈이 그 말로 시작 (집게 겸) → 훈음에 들어 있음 (시집갈 가).
+    /// 같은 순위 안에서는 사전 순서 (대표음 → 쉬운 급수). 빈 검색어 = 모두
+    /// </summary>
+    public IReadOnlyList<HanjaEntry> Search(string? query, Func<HanjaEntry, bool>? filter = null)
+    {
+        var source = filter is null ? Entries : Entries.Where(filter);
+        string q = new((query ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray());
+        if (q.Length == 0) return source.ToList();
+
+        return source
+            .Select(e => (Entry: e, Rank: Rank(e, q)))
+            .Where(x => x.Rank >= 0)
+            .OrderBy(x => x.Rank) // OrderBy 는 안정 정렬 → 같은 순위는 사전 순서 그대로
+            .Select(x => x.Entry)
+            .ToList();
+    }
+
+    static int Rank(HanjaEntry e, string q)
+    {
+        if (e.Char == q) return 0;
+        if (e.Sound == q) return 1;
+        if (q.Length == 1 && Initial(e.Sound) is { } ini && ini == q[0]) return 2;
+        var words = e.Words;
+        if (words.Contains(q)) return 3;
+        if (words.Any(w => w.StartsWith(q, StringComparison.Ordinal))) return 4;
+        if (e.Reading.Replace(" ", "").Contains(q, StringComparison.Ordinal)) return 5;
+        return -1;
+    }
+
+    static readonly string Initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+    /// <summary>한글 음절의 초성 (호환 자모). 음절이 아니면 null</summary>
+    public static char? Initial(string sound)
+    {
+        if (sound.Length == 0 || sound[0] is < '가' or > '힣') return null;
+        return Initials[(sound[0] - '가') / (21 * 28)];
+    }
+}
+
+public sealed class HanjaDictionaryException(string message, Exception? inner = null) : Exception(message, inner);

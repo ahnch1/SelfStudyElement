@@ -1,5 +1,7 @@
+using SelfStudy.Gui.Arithmetic;
 using SelfStudy.Gui.Common;
 using SelfStudy.Gui.Home;
+using SelfStudy.Gui.Today;
 
 namespace SelfStudy.Windows.Shell;
 
@@ -25,8 +27,7 @@ public sealed class MainForm : Form, INavigator
         Shown += (_, _) =>
         {
             GoHome();
-            if (services.WordsError is { } err)
-                MessageBox.Show(this, $"단어장을 읽지 못했어요.\n{err}", AppBranding.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ReportLoadErrors();
         };
     }
 
@@ -34,16 +35,23 @@ public sealed class MainForm : Form, INavigator
     {
         var file = new ToolStripMenuItem("파일(&F)");
         file.DropDownItems.Add(new ToolStripMenuItem("처음 화면(&H)", null, (_, _) => GoHome()) { ShortcutKeys = Keys.Control | Keys.H });
-        file.DropDownItems.Add(new ToolStripMenuItem("단어장 다시 읽기(&R)", null, (_, _) => ReloadWords()));
-        file.DropDownItems.Add(new ToolStripMenuItem("단어장 파일 폴더 열기(&O)", null, (_, _) => OpenFolder(AppPaths.SettingDir)));
+        file.DropDownItems.Add(new ToolStripMenuItem("단어장 · 한자 사전 다시 읽기(&R)", null, (_, _) => ReloadWords()));
+        file.DropDownItems.Add(new ToolStripMenuItem("설정 파일 폴더 열기(&O)", null, (_, _) => OpenFolder(AppPaths.SettingDir)));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("끝내기(&X)", null, (_, _) => Close()));
+
+        // 최상위 메뉴: 누르면 바로 오늘의 학습 화면
+        var today = new ToolStripMenuItem("오늘의 학습(&T)", null, (_, _) => Show(new TodayPage(services))) { ShortcutKeys = Keys.Control | Keys.T };
+
+        var settings = new ToolStripMenuItem("설정(&S)");
+        settings.DropDownItems.Add(new ToolStripMenuItem("수학 연습 설정(&M)...", null, (_, _) => EditMathSettings()));
+        settings.DropDownItems.Add(new ToolStripMenuItem("오답 노트(&W)", null, (_, _) => Show(new WrongNotePage(services))));
 
         var help = new ToolStripMenuItem("도움말(&H)");
         help.DropDownItems.Add(new ToolStripMenuItem("SelfStudy 정보(&A)", null, (_, _) => ShowAbout()) { ShortcutKeys = Keys.F1 });
 
         var menu = new MenuStrip { Font = Theme.Font(11f), BackColor = Theme.Card };
-        menu.Items.AddRange([file, help]);
+        menu.Items.AddRange([file, today, settings, help]);
         MainMenuStrip = menu;
         return menu;
     }
@@ -69,11 +77,26 @@ public sealed class MainForm : Form, INavigator
     void ReloadWords()
     {
         services.LoadWords();
-        if (services.WordsError is { } err)
-            MessageBox.Show(this, $"단어장을 읽지 못했어요.\n{err}", AppBranding.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        else
-            MessageBox.Show(this, $"단어장을 다시 읽었어요. (낱말 {services.Words.Words.Count}개)", AppBranding.Title);
+        services.LoadHanja();
+        if (!ReportLoadErrors())
+            MessageBox.Show(this, $"다시 읽었어요. (낱말 {services.Words.Words.Count}개, 한자 {services.Hanja.Entries.Count}자)", AppBranding.Title);
         GoHome();
+    }
+
+    /// <summary>단어장 · 한자 사전을 못 읽었으면 알림 (알렸으면 true)</summary>
+    bool ReportLoadErrors()
+    {
+        var errors = new List<string>();
+        if (services.WordsError is { } w) errors.Add($"단어장을 읽지 못했어요.\n{w}");
+        if (services.HanjaError is { } h) errors.Add($"한자 사전을 읽지 못했어요.\n{h}");
+        if (errors.Count == 0) return false;
+        MessageBox.Show(this, string.Join("\n\n", errors), AppBranding.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return true;
+    }
+
+    void EditMathSettings()
+    {
+        if (MathSettingsForm.Edit(this, services)) current?.OnSettingsChanged();
     }
 
     static void OpenFolder(string dir)

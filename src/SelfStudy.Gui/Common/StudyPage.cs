@@ -33,6 +33,9 @@ public class StudyPage : UserControl
     /// <summary>화면이 보인 뒤 (포커스 등)</summary>
     public virtual void OnEntered() { }
 
+    /// <summary>설정 메뉴에서 설정을 바꾼 뒤 (설정을 보여 주는 화면은 새로 그림)</summary>
+    public virtual void OnSettingsChanged() { }
+
     /// <summary>화면을 떠나기 전 (타이머 멈춤, 저장 등)</summary>
     public virtual void OnLeaving() { }
 }

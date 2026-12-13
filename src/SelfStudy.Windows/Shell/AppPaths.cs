@@ -1,3 +1,4 @@
+using SelfStudy.Core.Hanja;
 using SelfStudy.Core.Records;
 using SelfStudy.Core.Vocab;
 
@@ -5,7 +6,7 @@ namespace SelfStudy.Windows.Shell;
 
 /// <summary>
 /// exe 옆 폴더 구성
-///   setting\   공유 설정 (빌드 때 솔루션 루트의 setting 복사). words.json = 단어장
+///   setting\   공유 설정 (빌드 때 솔루션 루트의 setting 복사). words.json = 단어장, hanja.json = 한자 사전
 ///   records\   학습 기록 (study.json, 실행 중 생성)
 ///   logs\      오류 기록
 /// </summary>
@@ -17,5 +18,6 @@ public static class AppPaths
     public static string LogDir => Path.Combine(BaseDir, "logs");
 
     public static string WordsPath => Path.Combine(SettingDir, WordBook.FileName);
+    public static string HanjaPath => Path.Combine(SettingDir, HanjaDictionary.FileName);
     public static string RecordPath => Path.Combine(RecordDir, RecordStore.FileName);
 }

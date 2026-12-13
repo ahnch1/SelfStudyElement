@@ -367,3 +367,4 @@ _incoming/
 
 # 참고 자료 원본 (용량 큼, 저장소에 넣지 않음)
 doc/Data/*.pdf
+doc/Data/*.xls

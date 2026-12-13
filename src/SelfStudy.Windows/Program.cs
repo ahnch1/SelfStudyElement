@@ -13,8 +13,9 @@ internal static class Program
         Application.ThreadException += (_, e) => ReportUnhandled(e.Exception);
         AppBranding.Icon = AppIcon.Load();
 
-        var services = new AppServices(AppPaths.WordsPath, new RecordStore(AppPaths.RecordPath));
+        var services = new AppServices(AppPaths.WordsPath, AppPaths.HanjaPath, new RecordStore(AppPaths.RecordPath));
         services.LoadWords();
+        services.LoadHanja();
         Application.Run(new MainForm(services));
     }
 

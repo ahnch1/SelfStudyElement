@@ -8,15 +8,18 @@
   - Vocab/: WordEntry(낱말 · 한자 · 훈음 reading · 발음 pronunciation · 뜻 · 예문 · 학년 · 교재 source. 뜻이 없는 낱말도 있음 → 뜻·한자 있는 것만 퀴즈), WordBook(words.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 보기 4개)
   - Arithmetic/: MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
-  - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정), RecordStore(JSON, 임시 파일 후 바꿔치기)
+  - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
+  - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정, 오늘의 학습 Tasks, 오답 노트 WrongNotes, RecordRound), RecordStore(JSON, 임시 파일 후 바꿔치기)
+    - StudyTask: 오늘의 학습 하나 (수학 · 오답 노트 풀기). Pending = 다음 판 문제, 판마다 Rounds 에 기록, 한 번에 맞히지 못한 문제를 모두 맞힐 때까지 반복 → 완료. 점수 = 첫 판 한 번에 맞힌 비율
+    - WrongNote: 한 학습에서 같은 문제를 2판(RepeatThreshold) 이상 한 번에 못 맞히면 오답 노트에. 오답 노트 풀기에서 한 번에 맞히면 익힘(Mastered), 다시 계속 틀리면 연습 중
   - Text/Korean: 은/는, 우리말 수 세기 / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Arithmetic/(MathSetupPage · MathPlayPage · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 설정 + 시작 · 이어 하기, MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, 판 끝나면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
   - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴, 한자 글꼴은 Noto Serif KR → 바탕)
-- SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴 · 화면 전환), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
-  - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), records\study.json (학습 기록), logs\error.log
+- SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
+  - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
 - tests/SelfStudy.Core.Tests: xUnit
 
 ## 단어장 (setting/words.json)
@@ -27,6 +30,12 @@
   - 띄어쓰기 무시 중복 제거(낮은 학년 우선), 학년 범위 교재는 낮은 학년
   - tools/word_details.json: 손으로 쓴 한자 · 훈음 · 뜻 · 예문 (같은 낱말이 교재에 있으면 채워 넣음)
 - pdftotext 는 -enc UTF-8 필수 (기본 인코딩이면 한글이 빠짐)
+
+## 한자 사전 (setting/hanja.json)
+
+- tools/build_hanja.ps1 로 doc/Data/배정한자 전체 대표훈음 부수 음표 명기본(xls).xls 의 '배정한자' 탭에서 만듦 (Excel COM 필요, 직접 고치지 말고 다시 생성)
+  - powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1 (스크립트는 UTF-8 BOM 유지: PS 5.1 이 BOM 없으면 CP949 로 읽음)
+- 5978자. 급수별 읽기 범위 글자 수는 엑셀 일러두기 표와 같음 (특급Ⅱ만 표 4918, 데이터 4650 → 데이터 기준, 테스트가 검사)
 
 ## 규칙
 
@@ -49,6 +58,8 @@
 
 - 1~5단계 완료: 단어 카드(한자 유무), 한 자리 · 두 자리 덧셈 · 뺄셈, 가로식 · 세로식(받아올림 메모 칸), 구슬 힌트(받아올림 · 받아내림 포함)
 - 6단계 일부: 학습 기록, 효과음(시스템 소리), 단어 퀴즈, 틀린 문제 다시 풀기 / 남음: TTS
+- 오늘의 학습: 수학만 (모두 맞힐 때까지 판마다 기록, 오답 노트). 국어 단어장 · 한자는 아직
+- 한자 사전: 사전 모드 (검색 · 급수별 목록 · 카드). 부수 훈음은 부수 글자가 배정한자에 있을 때만 (宀 · 隹 등은 없음)
 
 ## 주의
 

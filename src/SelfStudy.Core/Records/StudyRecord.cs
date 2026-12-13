@@ -26,10 +26,19 @@ public sealed class StudyRecord
     /// <summary>오래된 기록부터 지워 이 개수만 남김</summary>
     public const int MaxLogs = 300;
 
+    /// <summary>오늘의 학습은 이 개수까지 남김</summary>
+    public const int MaxTasks = 1000;
+
     public Dictionary<string, WordMark> WordMarks { get; set; } = [];
     public List<MathSessionLog> MathLogs { get; set; } = [];
     public List<QuizLog> QuizLogs { get; set; } = [];
     public MathOptions? LastMathOptions { get; set; }
+
+    /// <summary>오늘의 학습 (날짜별로 골라 봄)</summary>
+    public List<StudyTask> Tasks { get; set; } = [];
+
+    /// <summary>수학 오답 노트 (지우지 않고 쌓음)</summary>
+    public List<WrongNoteItem> WrongNotes { get; set; } = [];
 
     public WordMark MarkOf(string word) => WordMarks.GetValueOrDefault(word);
 
@@ -39,15 +48,78 @@ public sealed class StudyRecord
         else WordMarks[word] = mark;
     }
 
-    public void Add(MathSessionLog log) => AddCapped(MathLogs, log);
+    public void Add(MathSessionLog log) => AddCapped(MathLogs, log, MaxLogs);
 
-    public void Add(QuizLog log) => AddCapped(QuizLogs, log);
+    public void Add(QuizLog log) => AddCapped(QuizLogs, log, MaxLogs);
 
-    static void AddCapped<T>(List<T> list, T item)
+    public StudyTask StartTask(StudyKind kind, MathOptions options, IReadOnlyList<MathProblem> problems, DateTime when)
+    {
+        var task = StudyTask.Start(kind, options, problems, when);
+        AddCapped(Tasks, task, MaxTasks);
+        return task;
+    }
+
+    /// <summary>그날 시작한 학습 (시작한 순서)</summary>
+    public IReadOnlyList<StudyTask> TasksOn(DateTime day) => Tasks.Where(t => t.Started.Date == day.Date).OrderBy(t => t.Started).ToList();
+
+    /// <summary>그날 학습 진행 상황 (완료 · 진행중 개수, 달력용)</summary>
+    public (int Done, int InProgress) ProgressOn(DateTime day)
+    {
+        var tasks = TasksOn(day);
+        int done = tasks.Count(t => t.Status == StudyStatus.Done);
+        return (done, tasks.Count - done);
+    }
+
+    /// <summary>학습한 날 (최근 날부터)</summary>
+    public IReadOnlyList<DateTime> StudyDays => Tasks.Select(t => t.Started.Date).Distinct().OrderDescending().ToList();
+
+    /// <summary>
+    /// 오늘의 학습 한 판을 기록: 학습에 판 결과를 더하고 (MathLogs 에도 남김),
+    /// 계속 틀리는 문제는 오답 노트에, 오답 노트 풀기에서 한 번에 맞힌 문제는 익힘으로 표시
+    /// </summary>
+    public void RecordRound(StudyTask task, MathSession session, DateTime when)
+    {
+        Add(task.AddRound(session, when));
+        foreach (var r in session.Records)
+        {
+            string text = r.Problem.Text;
+            if (r.FirstTry)
+            {
+                if (task.Kind == StudyKind.WrongNote && FindNote(text) is { } done) done.Mastered ??= when;
+                continue;
+            }
+            int misses = task.MissCount(text);
+            if (task.Kind == StudyKind.WrongNote || misses >= WrongNote.RepeatThreshold)
+                NoteWrong(r, misses, when);
+        }
+    }
+
+    public WrongNoteItem? FindNote(string problemText) => WrongNotes.FirstOrDefault(n => n.Problem.Text == problemText);
+
+    /// <summary>오답 노트에 넣음. 처음이면 이 학습에서 틀린 판 수로, 이미 있으면 한 번 더</summary>
+    void NoteWrong(ProblemRecord r, int missesInTask, DateTime when)
+    {
+        var note = FindNote(r.Problem.Text);
+        if (note is null)
+        {
+            WrongNotes.Add(note = new WrongNoteItem { Problem = r.Problem, FirstMissed = when, Misses = Math.Max(1, missesInTask) });
+        }
+        else note.Misses++;
+        note.LastMissed = when;
+        note.LastInputs = [.. r.Inputs];
+        note.Mastered = null; // 다시 틀렸으니 아직 익히는 중
+    }
+
+    /// <summary>아직 익히지 못한 오답 노트 문제 (많이 틀린 것부터)</summary>
+    public IReadOnlyList<WrongNoteItem> OpenNotes => WrongNotes.Where(n => !n.IsMastered).OrderByDescending(n => n.Misses).ToList();
+
+
+    static void AddCapped<T>(List<T> list, T item, int max)
     {
         list.Add(item);
-        if (list.Count > MaxLogs) list.RemoveRange(0, list.Count - MaxLogs);
+        if (list.Count > max) list.RemoveRange(0, list.Count - max);
     }
+
 
     /// <summary>그날 한 번에 맞힌 수학 문제 수 (시작 화면의 별)</summary>
     public int StarsOn(DateTime day) => MathLogs.Where(l => l.When.Date == day.Date).Sum(l => l.FirstTry);

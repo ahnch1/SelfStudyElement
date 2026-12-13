@@ -1,12 +1,14 @@
+using SelfStudy.Core.Hanja;
 using SelfStudy.Core.Records;
 using SelfStudy.Core.Vocab;
 
 namespace SelfStudy.Gui.Common;
 
-/// <summary>화면들이 함께 쓰는 데이터: 단어장, 학습 기록</summary>
-public sealed class AppServices(string wordsPath, RecordStore records)
+/// <summary>화면들이 함께 쓰는 데이터: 단어장, 한자 사전, 학습 기록</summary>
+public sealed class AppServices(string wordsPath, string hanjaPath, RecordStore records)
 {
     public string WordsPath { get; } = wordsPath;
+    public string HanjaPath { get; } = hanjaPath;
     public RecordStore Records { get; } = records;
     public Random Rng { get; } = new();
 
@@ -23,6 +25,22 @@ public sealed class AppServices(string wordsPath, RecordStore records)
         {
             Words = WordBook.Empty;
             WordsError = ex.Message;
+        }
+    }
+
+    public HanjaDictionary Hanja { get; private set; } = HanjaDictionary.Empty;
+
+    /// <summary>한자 사전을 못 읽었을 때 그 이유 (읽었으면 null)</summary>
+    public string? HanjaError { get; private set; }
+
+    /// <summary>한자 사전 파일을 (다시) 읽음</summary>
+    public void LoadHanja()
+    {
+        try { Hanja = HanjaDictionary.Load(HanjaPath); HanjaError = null; }
+        catch (Exception ex) when (ex is HanjaDictionaryException or IOException or UnauthorizedAccessException)
+        {
+            Hanja = HanjaDictionary.Empty;
+            HanjaError = ex.Message;
         }
     }
 

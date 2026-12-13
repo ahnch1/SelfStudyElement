@@ -9,11 +9,13 @@ namespace SelfStudy.Gui.Arithmetic;
 
 /// <summary>
 /// 문제 풀이 (기획서 4.3~4.5): 한 화면에 한 문제. 맞히면 칭찬 → 다음 문제,
-/// 틀리면 다시 생각해 보기 + 힌트 버튼 강조 (2번 이상 틀리면 반짝임), 3번 틀리면 넘어가기
+/// 틀리면 다시 생각해 보기 + 힌트 버튼 강조 (2번 이상 틀리면 반짝임), 3번 틀리면 넘어가기.
+/// 한 판이 끝나면 오늘의 학습에 판 결과를 기록
 /// </summary>
 public sealed class MathPlayPage : StudyPage
 {
     readonly MathSession session;
+    readonly StudyTask task;
     readonly TableLayoutPanel body;
     readonly Label progress = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleLeft);
     readonly Label dots = Ui.Label("", 18f, Theme.Orange, bold: true, ContentAlignment.MiddleRight);
@@ -27,9 +29,18 @@ public sealed class MathPlayPage : StudyPage
 
     public override string? PageTitle => "수학 연습";
 
-    public MathPlayPage(AppServices services, MathSession session) : base(services)
+    /// <summary>오늘의 학습의 남은 문제로 한 판을 시작</summary>
+    public static void Continue(INavigator navigator, AppServices services, StudyTask task)
+    {
+        if (task.Pending.Count == 0) return;
+        var options = task.Options ?? services.Records.Data.LastMathOptions ?? MathOptions.Default;
+        navigator.Show(new MathPlayPage(services, new MathSession(options, task.Pending), task));
+    }
+
+    MathPlayPage(AppServices services, MathSession session, StudyTask task) : base(services)
     {
         this.session = session;
+        this.task = task;
         hintButton = Ui.Button("힌트 보기 (구슬)", Theme.Purple, 18f, (_, _) => ShowHint());
         skipButton = Ui.Button("넘어가기", Theme.Gray, 15f, (_, _) => Skip());
 
@@ -74,7 +85,8 @@ public sealed class MathPlayPage : StudyPage
         view = ProblemView.Create(session.Current.Problem);
         view.Dock = DockStyle.Fill;
         body.Controls.Add(view, 0, 0);
-        progress.Text = $"문제 {session.Index + 1} / {session.Count}";
+        string round = task.Rounds.Count == 0 ? "" : $"{task.Rounds.Count + 1}번째 도전 · ";
+        progress.Text = $"{round}문제 {session.Index + 1} / {session.Count}";
         feedback.Text = session.Current.Problem.Layout == ProblemLayout.Vertical ? "일의 자리부터 써 봐요." : "";
         feedback.ForeColor = Theme.SubText;
         UpdateButtons();
@@ -157,14 +169,14 @@ public sealed class MathPlayPage : StudyPage
     {
         if (session.MoveNext()) { ShowProblem(); return; }
         flashTimer.Stop();
-        Services.Records.Data.Add(MathSessionLog.From(session, DateTime.Now));
+        Services.Records.Data.RecordRound(task, session, DateTime.Now);
         Services.SaveRecords();
-        Navigator.Show(new MathResultPage(Services, session));
+        Navigator.Show(new MathResultPage(Services, session, task));
     }
 
     void Quit()
     {
-        var answer = MessageBox.Show("그만하고 처음 화면으로 갈까요?\n(끝까지 풀지 않은 판은 기록되지 않아요)", AppBranding.Title,
+        var answer = MessageBox.Show("그만하고 처음 화면으로 갈까요?\n(오늘의 학습은 '진행중'으로 남아 나중에 이어 할 수 있어요)", AppBranding.Title,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer == DialogResult.Yes) Navigator.GoHome();
     }
