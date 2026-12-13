@@ -1,6 +1,6 @@
 namespace SelfStudy.Core.Text;
 
-/// <summary>숫자를 읽는 말: 조사(은/는), 우리말 수 세기(하나, 둘 …)</summary>
+/// <summary>숫자를 읽는 말: 조사(은/는), 우리말 수 세기(하나, 둘 …), 초성</summary>
 public static class Korean
 {
     static readonly string[] Native =
@@ -34,4 +34,12 @@ public static class Korean
         if (n % 1000 != 0) return true;  // 백
         return false;                    // 천
     }
+
+    static readonly string InitialJamo = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+    public static bool IsSyllable(char c) => c is >= '가' and <= '힣';
+
+    /// <summary>초성만 (예: 학교 → ㅎㄱ). 한글 음절이 아닌 글자(띄어쓰기 등)는 그대로</summary>
+    public static string Initials(string text) =>
+        new(text.Select(c => IsSyllable(c) ? InitialJamo[(c - '가') / (21 * 28)] : c).ToArray());
 }

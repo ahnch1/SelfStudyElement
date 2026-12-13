@@ -52,7 +52,7 @@ public sealed class SubjectCard : PaintedView
         var body = new RectF(card.Left, card.Top + headerH, card.Right, card.Bottom);
         float bh = body.Height();
         DrawOutlined(g, title, Ui.Sf(34), new RectF(body.Left, body.Top + bh * 0.12f, body.Right, body.Top + bh * 0.52f));
-        DrawOutlined(g, sample, Ui.Sf(36), new RectF(body.Left, body.Top + bh * 0.5f, body.Right, body.Top + bh * 0.9f));
+        DrawOutlined(g, sample, Ui.Sf(sample.Length > 8 ? 22 : 36), new RectF(body.Left, body.Top + bh * 0.5f, body.Right, body.Top + bh * 0.9f));
     }
 
     /// <summary>흰 글자 + 테두리색 외곽선 (가운데). 너무 길면 줄임</summary>

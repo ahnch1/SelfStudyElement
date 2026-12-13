@@ -57,6 +57,7 @@ public static class Assets
     public const string MascotRabbit = "mascot_rabbit";
     public const string MascotRabbitCheer = "mascot_rabbit_cheer";
     public const string MascotOwl = "mascot_owl";
+    public const string MascotDictionary = "mascot_dic";
     public const string Star = "icon_star";
     public const string Paw = "icon_paw";
     public const string Marble = "icon_marble";

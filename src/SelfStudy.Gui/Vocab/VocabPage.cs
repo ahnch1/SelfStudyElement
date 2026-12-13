@@ -3,14 +3,14 @@ using SelfStudy.Gui.Common;
 
 namespace SelfStudy.Gui.Vocab;
 
-/// <summary>국어 단어장: 카드 넘기기, 순서대로/무작위, 학년·모르는 낱말 골라 보기, 외웠어요/모르겠어요, 퀴즈</summary>
+/// <summary>국어 단어장: 카드 넘기기, 순서대로/무작위, 학년·모르는 낱말 골라 보기, 외웠어요/모르겠어요, 퀴즈 · 초성 퀴즈</summary>
 public sealed class VocabPage : StudyPage
 {
     readonly WordDeck deck;
     readonly WordCardView card = new() { Dock = DockStyle.Fill };
     readonly ComboBox filter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.Font(15f), Width = Ui.S(300), Anchor = AnchorStyles.Left };
     readonly Button orderButton;
-    readonly Button quizButton;
+    readonly Button quizButton, initialsButton;
     readonly Label position = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleRight);
     readonly List<Func<WordEntry, bool>> filters = [];
 
@@ -22,18 +22,21 @@ public sealed class VocabPage : StudyPage
         deck = new WordDeck(services.Rng);
         orderButton = Ui.Button("순서대로", Theme.Purple, 14f, (_, _) => Rebuild(!deck.Shuffled));
         quizButton = Ui.Button("퀴즈 풀기", Theme.Green, 16f, (_, _) => StartQuiz());
+        initialsButton = Ui.Button("초성 퀴즈", Theme.Orange, 16f, (_, _) => Navigator.Show(new VocabQuizPage(Services, deck.Cards.ToList(), initials: true)));
 
-        var top = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 5 };
+        var top = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 6 };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.Controls.Add(Ui.Button("◀ 처음으로", Theme.Gray, 13f, (_, _) => Navigator.GoHome()), 0, 0);
         top.Controls.Add(filter, 1, 0);
         top.Controls.Add(orderButton, 2, 0);
         top.Controls.Add(position, 3, 0);
         top.Controls.Add(quizButton, 4, 0);
+        top.Controls.Add(initialsButton, 5, 0);
 
         var nav = Ui.CenteredRow(
             Ui.Button("◀ 이전", Theme.Blue, 20f, (_, _) => Flip(-1)),
@@ -104,6 +107,7 @@ public sealed class VocabPage : StudyPage
         card.ShowWord(w, w is null ? WordMark.None : Services.Records.Data.MarkOf(w.Word), empty);
         position.Text = deck.Count == 0 ? "" : $"{deck.Index + 1} / {deck.Count}";
         quizButton.Enabled = deck.Cards.Any(x => x.Quizzable) && Services.Words.Words.Select(x => x.Word).Distinct().Count() >= 2;
+        initialsButton.Enabled = deck.Cards.Any(WordQuiz.InitialsQuizzable) && Services.Words.Words.Count(WordQuiz.InitialsQuizzable) >= 2;
     }
 
     void StartQuiz() => Navigator.Show(new VocabQuizPage(Services, deck.Cards.ToList()));

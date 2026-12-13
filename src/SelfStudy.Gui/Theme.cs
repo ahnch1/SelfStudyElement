@@ -42,6 +42,8 @@ public static class Theme
     public static readonly SubjectStyle KoreanCard = new(C("home_screen.korean_card.header", "#DBEFFA"), C("home_screen.korean_card.body", "#9CD1F1"), C("home_screen.korean_card.border", "#6BAED6"), Assets.MascotPuppy);
     public static readonly SubjectStyle MathCard = new(C("home_screen.math_card.header", "#FEE8D0"), C("home_screen.math_card.body", "#F7B267"), C("home_screen.math_card.border", "#E89242"), Assets.MascotRabbit);
     public static readonly SubjectStyle HanjaCard = new(C("home_screen.hanja_card.header", "#EDE2FA"), C("home_screen.hanja_card.body", "#B899DE"), C("home_screen.hanja_card.border", "#936EB3"), Assets.MascotOwl);
+    /// <summary>사전 카드 (테마에 없으면 민트색)</summary>
+    public static readonly SubjectStyle DictionaryCard = new(C("home_screen.dictionary_card.header", "#DDF3E4"), C("home_screen.dictionary_card.body", "#8FD0A6"), C("home_screen.dictionary_card.border", "#5FAE7E"), Assets.MascotDictionary);
     public static readonly Color StatusBadgeBack = C("home_screen.status_badge.background", "#EDE2FA");
     public static readonly Color StatusBadgeText = C("home_screen.status_badge.text", "#6B4FA2");
     public static readonly Color SummaryPillBack = C("math_intro_screen.summary_pill.background", "#DCEEFB");

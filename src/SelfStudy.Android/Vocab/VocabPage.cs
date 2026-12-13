@@ -10,7 +10,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
 {
     WordDeck deck = null!;
     WordCardView card = null!;
-    RoundButton orderButton = null!, quizButton = null!;
+    RoundButton orderButton = null!, quizButton = null!, initialsButton = null!;
     TextView position = null!;
     readonly List<Func<WordEntry, bool>> filters = [];
     int filterIndex;
@@ -24,6 +24,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
         var names = BuildFilters();
         orderButton = Button("순서대로", AppTheme.TodayButton, 14f, () => Rebuild(!deck.Shuffled));
         quizButton = Button("퀴즈 풀기", AppTheme.ContinueButton, 16f, () => Navigator.Show(new VocabQuizPage(Host, deck.Cards.ToList())));
+        initialsButton = Button("초성 퀴즈", AppTheme.StartButton, 16f, () => Navigator.Show(new VocabQuizPage(Host, deck.Cards.ToList(), initials: true)));
         position = Text("", 16f, AppTheme.SubText, bold: true, GravityFlags.Right | GravityFlags.CenterVertical);
 
         var top = new LinearLayout(Ctx) { Orientation = Orientation.Horizontal };
@@ -33,6 +34,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
         top.AddView(orderButton, Ui.Wrap(6));
         top.AddView(position, Ui.Lp(0, -2, 1, 6));
         top.AddView(quizButton, Ui.Wrap(6));
+        top.AddView(initialsButton, Ui.Wrap(6));
 
         card = new WordCardView(Ctx);
         var swipe = new GestureDetector(Ctx, new SwipeListener(Flip));
@@ -101,6 +103,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
         card.ShowWord(w, w is null ? WordMark.None : Data.Records.Data.MarkOf(w.Word), empty);
         position.Text = deck.Count == 0 ? "" : $"{deck.Index + 1} / {deck.Count}";
         quizButton.Enabled = deck.Cards.Any(x => x.Quizzable) && Data.Words.Words.Select(x => x.Word).Distinct().Count() >= 2;
+        initialsButton.Enabled = deck.Cards.Any(WordQuiz.InitialsQuizzable) && Data.Words.Words.Count(WordQuiz.InitialsQuizzable) >= 2;
     }
 
     /// <summary>카드를 옆으로 밀면 넘김 (왼쪽으로 밀기 = 다음)</summary>

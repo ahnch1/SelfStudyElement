@@ -1,5 +1,6 @@
 using SelfStudy.Gui.Arithmetic;
 using SelfStudy.Gui.Common;
+using SelfStudy.Gui.Dictionary;
 using SelfStudy.Gui.Hanja;
 using SelfStudy.Gui.Today;
 using SelfStudy.Gui.Vocab;
@@ -8,7 +9,7 @@ namespace SelfStudy.Gui.Home;
 
 /// <summary>
 /// 시작 화면 (doc/UI Main): 인사말 + 오늘의 학습 배지, 오른쪽 위 학습 달력,
-/// 동물 친구 과목 카드 (국어 단어장 강아지 · 수학 연습 토끼 · 한자 사전 부엉이), 아래 별 안내 띠
+/// 동물 친구 과목 카드 (국어 단어장 강아지 · 수학 연습 토끼 · 한자 공부(급수별) 부엉이 · 사전 모드), 아래 별 안내 띠
 /// </summary>
 public sealed class HomePage : StudyPage
 {
@@ -36,8 +37,9 @@ public sealed class HomePage : StudyPage
 
         var vocab = Card("국어 단어장", "가 나 다", Theme.KoreanCard, () => Navigator.Show(new VocabPage(Services)));
         var math = Card("수학 연습", "1 + 2 = ?", Theme.MathCard, () => Navigator.Show(new MathSetupPage(Services)));
-        var hanja = Card("한자 사전", "天 地 人", Theme.HanjaCard, () => Navigator.Show(new HanjaPage(Services)));
-        var tiles = Ui.CenteredRow(vocab, math, hanja);
+        var hanja = Card("한자 공부", "天 地 人", Theme.HanjaCard, () => Navigator.Show(new HanjaLevelPage(Services)));
+        var dictionary = Card("사전", "한자 · 구구단 · 국어", Theme.DictionaryCard, () => Navigator.Show(DictionaryTabs.Open(Services)));
+        var tiles = Ui.CenteredRow(vocab, math, hanja, dictionary);
         tiles.AutoSize = false;
 
         var layout = Ui.Stack(0, 100);

@@ -6,7 +6,7 @@ namespace SelfStudy.Droid;
 
 /// <summary>
 /// 시작 화면 (Windows HomePage): 인사말 + 오늘의 학습 배지, 오른쪽 위 학습 달력,
-/// 동물 친구 과목 카드 (국어 단어장 강아지 · 수학 연습 토끼 · 한자 사전 부엉이), 아래 별 안내 띠
+/// 동물 친구 과목 카드 (국어 단어장 강아지 · 수학 연습 토끼 · 한자 공부(급수별) 부엉이 · 사전 모드), 아래 별 안내 띠
 /// </summary>
 public sealed class HomePage(MainActivity host) : Page(host)
 {
@@ -30,9 +30,10 @@ public sealed class HomePage(MainActivity host) : Page(host)
 
         var cards = new LinearLayout(Ctx) { Orientation = Orientation.Horizontal };
         cards.SetGravity(GravityFlags.Center);
-        cards.AddView(Card("국어 단어장", "가 나 다", AppTheme.KoreanCard, () => Navigator.Show(new VocabPage(Host))), Ui.Lp(270, 350, 0, 12));
-        cards.AddView(Card("수학 연습", "1 + 2 = ?", AppTheme.MathCard, () => Navigator.Show(new MathSetupPage(Host))), Ui.Lp(270, 350, 0, 12));
-        cards.AddView(Card("한자 사전", "天 地 人", AppTheme.HanjaCard, () => Navigator.Show(new HanjaPage(Host))), Ui.Lp(270, 350, 0, 12));
+        cards.AddView(Card("국어 단어장", "가 나 다", AppTheme.KoreanCard, () => Navigator.Show(new VocabPage(Host))), Ui.Lp(250, 340, 0, 10));
+        cards.AddView(Card("수학 연습", "1 + 2 = ?", AppTheme.MathCard, () => Navigator.Show(new MathSetupPage(Host))), Ui.Lp(250, 340, 0, 10));
+        cards.AddView(Card("한자 공부", "天 地 人", AppTheme.HanjaCard, () => Navigator.Show(new HanjaLevelPage(Host))), Ui.Lp(250, 340, 0, 10));
+        cards.AddView(Card("사전", "한자 · 구구단 · 국어", AppTheme.DictionaryCard, () => Navigator.Show(DictionaryTabs.Open(Host))), Ui.Lp(250, 340, 0, 10));
         page.AddView(cards, Ui.Lp(-1, 0, 1));
 
         int stars = Data.Records.Data.StarsOn(DateTime.Today);

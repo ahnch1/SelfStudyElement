@@ -37,6 +37,9 @@ public sealed class StudyRecord
     /// <summary>배경 음악 끔 (설정 › 배경 음악)</summary>
     public bool MusicOff { get; set; }
 
+    /// <summary>한자 공부에서 마지막으로 본 급수 코드 (예: 80 = 8급)</summary>
+    public int? LastHanjaLevel { get; set; }
+
     /// <summary>오늘의 학습 (날짜별로 골라 봄)</summary>
     public List<StudyTask> Tasks { get; set; } = [];
 

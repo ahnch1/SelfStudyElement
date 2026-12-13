@@ -9,7 +9,7 @@ using Orientation = Android.Widget.Orientation;
 namespace SelfStudy.Droid;
 
 /// <summary>
-/// 한자 사전 (Windows HanjaPage): 맨 위 검색창(한글로 찾기) · 급수 고르기, 왼쪽 한자 목록(대표음 순서), 오른쪽 한자 카드
+/// 사전 › 한자 사전 (Windows HanjaPage): 맨 위 사전 탭, 검색창(한글로 찾기) · 급수 고르기, 왼쪽 한자 목록(대표음 순서), 오른쪽 한자 카드
 /// </summary>
 public sealed class HanjaPage(MainActivity host) : Page(host)
 {
@@ -41,7 +41,6 @@ public sealed class HanjaPage(MainActivity host) : Page(host)
 
         var top = new LinearLayout(Ctx) { Orientation = Orientation.Horizontal };
         top.SetGravity(GravityFlags.CenterVertical);
-        top.AddView(HomeButton(13f), Ui.Wrap(4));
         top.AddView(Text("찾기", 15f, AppTheme.Text, bold: true), Ui.Wrap(4));
         top.AddView(search, Ui.Lp(280, -2, 0, 6));
         top.AddView(Ui.Picker(Ctx, BuildLevels(), 0, i => { levelIndex = i; UpdateList(keepSelection: true); }), Ui.Wrap(4));
@@ -59,6 +58,7 @@ public sealed class HanjaPage(MainActivity host) : Page(host)
 
         var page = new LinearLayout(Ctx) { Orientation = Orientation.Vertical };
         page.SetPadding(Ui.S(12), Ui.S(6), Ui.S(12), Ui.S(8));
+        page.AddView(DictionaryTabs.Bar(Host, DictionaryKind.Hanja), Ui.Lp(-1, -2));
         page.AddView(top, Ui.Lp(-1, -2));
         page.AddView(Text("음(가, 학), 뜻(집, 배울), 첫소리(ㄱ, ㅎ)나 한자로 찾을 수 있어요", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
         page.AddView(body, Ui.Lp(-1, 0, 1));

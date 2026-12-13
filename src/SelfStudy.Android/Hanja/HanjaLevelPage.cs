@@ -1,0 +1,114 @@
+using Android.Views;
+using Android.Widget;
+using SelfStudy.Core.Hanja;
+using Orientation = Android.Widget.Orientation;
+
+namespace SelfStudy.Droid;
+
+/// <summary>
+/// 한자 공부 (급수 단위, Windows HanjaLevelPage): 급수를 고르면 그 급수에서 새로 배우는 한자만 칸으로.
+/// 칸을 누르면 오른쪽에 한자 카드, ◀ 이전 글자 · 다음 글자 ▶. 마지막으로 본 급수는 기억
+/// </summary>
+public sealed class HanjaLevelPage(MainActivity host) : Page(host)
+{
+    readonly List<HanjaLevel> levels = [];
+    readonly List<string> names = [];
+    int levelIndex;
+    GridView grid = null!;
+    HanjaGridAdapter adapter = null!;
+    HanjaCardView card = null!;
+    RoundButton levelButton = null!, prevLevel = null!, nextLevel = null!;
+    TextView position = null!;
+
+    public override bool Decorated => true;
+    public override string? Title => "한자 공부";
+
+    public override View CreateView()
+    {
+        foreach (var exam in HanjaLevel.Exams)
+        {
+            int n = Data.Hanja.OfExam(exam).Count;
+            if (n == 0) continue;
+            levels.Add(exam);
+            names.Add($"{exam.ExamName}  ({n}자)");
+        }
+        levelIndex = Math.Max(0, levels.FindIndex(l => l.Code == Data.Records.Data.LastHanjaLevel));
+
+        levelButton = Button("", AppTheme.BackButton, 16f, PickLevel);
+        prevLevel = Button("◀", AppTheme.PrevButton, 15f, () => SetLevel(levelIndex - 1));
+        nextLevel = Button("▶", AppTheme.NextButton, 15f, () => SetLevel(levelIndex + 1));
+        var top = new LinearLayout(Ctx) { Orientation = Orientation.Horizontal };
+        top.SetGravity(GravityFlags.CenterVertical);
+        top.AddView(HomeButton(13f), Ui.Wrap(4));
+        top.AddView(Text("급수별 한자", 20f, AppTheme.Text, bold: true), Ui.Wrap(8));
+        top.AddView(prevLevel, Ui.Wrap(4));
+        top.AddView(levelButton, Ui.Wrap(4));
+        top.AddView(nextLevel, Ui.Wrap(4));
+        top.AddView(Button("한자 사전에서 찾기", AppTheme.SettingsButton, 13f, () => Navigator.Show(new HanjaPage(Host))), Ui.Wrap(8));
+
+        adapter = new HanjaGridAdapter(Ctx);
+        grid = new GridView(Ctx) { Adapter = adapter, StretchMode = StretchMode.StretchSpacingUniform };
+        grid.SetColumnWidth(HanjaGridAdapter.CellPx);
+        grid.SetNumColumns(-1); // AUTO_FIT
+        grid.SetBackgroundColor(AppTheme.Card);
+        grid.ItemClick += (_, e) => Select(e.Position);
+        card = new HanjaCardView(Ctx);
+        var body = new LinearLayout(Ctx) { Orientation = Orientation.Horizontal };
+        body.AddView(grid, Ui.Lp(0, -1, 50, 4));
+        body.AddView(card, Ui.Lp(0, -1, 50));
+
+        position = Text("", 15f, AppTheme.SubText, bold: true);
+        var bottom = Ui.Row(Ctx,
+            Button("◀ 이전 글자", AppTheme.PrevButton, 16f, () => Select(adapter.SelectedIndex - 1)),
+            position,
+            Button("다음 글자 ▶", AppTheme.NextButton, 16f, () => Select(adapter.SelectedIndex + 1)));
+
+        var page = new LinearLayout(Ctx) { Orientation = Orientation.Vertical };
+        page.SetPadding(Ui.S(12), Ui.S(6), Ui.S(12), Ui.S(6));
+        page.AddView(top, Ui.Lp(-1, -2));
+        page.AddView(Text("그 급수에서 새로 배우는 한자예요. 칸을 누르면 뜻과 소리를 볼 수 있어요.", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
+        page.AddView(body, Ui.Lp(-1, 0, 1));
+        page.AddView(bottom, Ui.Lp(-1, -2));
+        SetLevel(levelIndex);
+        return page;
+    }
+
+    void PickLevel()
+    {
+        var list = new ListView(Ctx) { Adapter = new ArrayAdapter<string>(Ctx, Android.Resource.Layout.SimpleListItem1, names.ToArray()) };
+        Android.App.Dialog? d = null;
+        list.ItemClick += (_, e) => { d?.Dismiss(); SetLevel(e.Position); };
+        d = Dialogs.Show(Ctx, list, widthPx: Ui.S(420));
+    }
+
+    void SetLevel(int index)
+    {
+        if (levels.Count == 0) { ShowSelected(); return; }
+        levelIndex = Math.Clamp(index, 0, levels.Count - 1);
+        var level = levels[levelIndex];
+        levelButton.Text = names[levelIndex] + "  ▾";
+        prevLevel.Enabled = levelIndex > 0;
+        nextLevel.Enabled = levelIndex < levels.Count - 1;
+        adapter.SetItems(Data.Hanja.OfExam(level));
+        Select(0);
+        if (Data.Records.Data.LastHanjaLevel != level.Code)
+        {
+            Data.Records.Data.LastHanjaLevel = level.Code;
+            Data.SaveRecords();
+        }
+    }
+
+    void Select(int index)
+    {
+        adapter.Select(index);
+        if (adapter.SelectedIndex >= 0) grid.SmoothScrollToPosition(adapter.SelectedIndex);
+        ShowSelected();
+    }
+
+    void ShowSelected()
+    {
+        var e = adapter.Selected;
+        card.ShowEntry(e, e is null ? null : Data.Hanja.RadicalReading(e), Data.Error ?? "한자 사전에 한자가 없어요.");
+        position.Text = e is null ? "" : $"{adapter.SelectedIndex + 1} / {adapter.Count}";
+    }
+}

@@ -20,8 +20,8 @@ public sealed class SubjectCard : PaintedControl
         this.style = style;
         Text = title;
         Cursor = Cursors.Hand;
-        Size = new Size(Ui.S(270), Ui.S(350));
-        Margin = new Padding(Ui.S(12));
+        Size = new Size(Ui.S(250), Ui.S(340));
+        Margin = new Padding(Ui.S(10));
     }
 
     protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
@@ -61,7 +61,7 @@ public sealed class SubjectCard : PaintedControl
 
         var body = new RectangleF(card.X, card.Y + headerH, card.Width, card.Height - headerH);
         DrawOutlined(g, title, Ui.S(34), new RectangleF(body.X, body.Y + body.Height * 0.12f, body.Width, body.Height * 0.4f));
-        DrawOutlined(g, sample, Ui.S(36), new RectangleF(body.X, body.Y + body.Height * 0.5f, body.Width, body.Height * 0.4f));
+        DrawOutlined(g, sample, Ui.S(sample.Length > 8 ? 22 : 36), new RectangleF(body.X, body.Y + body.Height * 0.5f, body.Width, body.Height * 0.4f));
     }
 
     /// <summary>흰 글자 + 테두리색 외곽선 (가운데 정렬)</summary>

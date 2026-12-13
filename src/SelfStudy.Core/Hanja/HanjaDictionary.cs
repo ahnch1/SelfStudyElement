@@ -55,6 +55,9 @@ public sealed class HanjaDictionary
             }));
     }
 
+    /// <summary>그 급수에서 새로 배우는 한자만 (급수 단위, 2급은 인명 · 지명용 포함), 대표음 순서</summary>
+    public IReadOnlyList<HanjaEntry> OfExam(HanjaLevel exam) => Entries.Where(e => e.LevelInfo.Exam == exam).ToList();
+
     public HanjaEntry? Find(string hanja) => byChar.GetValueOrDefault(hanja);
 
     /// <summary>부수의 훈음 (부수 글자가 사전에 있으면, 예: 宀 → "집 면")</summary>

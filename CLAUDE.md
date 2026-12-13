@@ -5,25 +5,26 @@
 ## 구조
 
 - SelfStudy.Core (net8.0): UI 무관 로직
-  - Vocab/: WordEntry(낱말 · 한자 · 훈음 reading · 발음 pronunciation · 뜻 · 예문 · 학년 · 교재 source. 뜻이 없는 낱말도 있음 → 뜻·한자 있는 것만 퀴즈), WordBook(words.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 보기 4개)
-  - Arithmetic/: MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
+  - Vocab/: WordDictionary(국어 사전: 가나다 순, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻), WordEntry(낱말 · 한자 · 훈음 reading · 발음 pronunciation · 뜻 · 예문 · 학년 · 교재 source. 뜻이 없는 낱말도 있음 → 뜻·한자 있는 것만 퀴즈), WordBook(words.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
+  - Arithmetic/: TimesTable(구구단 줄 · 같은 수 더하기), MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
-  - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
+  - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, OfExam = 그 급수에서 새로 배우는 한자만 (2급은 12 포함), 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
   - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정, 오늘의 학습 Tasks, 오답 노트 WrongNotes, RecordRound), RecordStore(JSON, 임시 파일 후 바꿔치기)
     - StudyTask: 오늘의 학습 하나 = 세트 (수학 · 오답 노트 풀기). 같은 세트 = 같은 종류 · 같은 설정 (IsSameSet), 설정을 바꾸면 따로 기록, 덮어쓰기(OverwriteTask) = 같은 기록을 새 문제로 처음부터 (MathLogs · 오답 노트는 남김). Pending = 다음 판 문제, 판마다 Rounds 에 기록, 한 번에 맞히지 못한 문제를 모두 맞힐 때까지 반복 → 완료. 점수 = 첫 판 한 번에 맞힌 비율
     - WrongNote: 한 학습에서 같은 문제를 2판(RepeatThreshold) 이상 한 번에 못 맞히면 오답 노트에. 오답 노트 풀기에서 한 번에 맞히면 익힘(Mastered), 다시 계속 틀리면 연습 중
-  - Text/Korean: 은/는, 우리말 수 세기 / Feedback: 칭찬 · 다시 해 보기 문구
+  - Text/Korean: 은/는, 우리말 수 세기, 초성(Initials) / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaLevelPage 한자 공부 = 급수 단위 칸 목록(HanjaGridView) + 카드 · 마지막 급수 기억(StudyRecord.LastHanjaLevel), HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
   - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴 · ButtonStyle · SubjectStyle, 한자 글꼴은 Noto Serif KR → 바탕), ThemeSpec(theme.json 읽기) · Assets(임베디드 그림)
   - Common/RoundButton(둥근 입체 버튼, Ui.Button 이 모두 이걸 만듦, 바탕색 → Theme.StyleFor: 회색 = 베이지 돌아가기), ThemeControls(PaintedControl 투명 바탕 · ImageBox · PillLabel 알약 배지 · SpeechBubble 말풍선 · FooterBanner 아래 띠), StudyPage.Decorated(바탕 발자국 · 별 무늬)
-  - Home/SubjectCard: 마스코트 과목 카드
+  - Dictionary/: 사전 모드 (시작 화면 사전 카드). DictionaryTabs(맨 위 탭: 한자 사전 · 구구단 · 국어 사전, 마지막 사전 기억), TimesTablePage · TimesTableView(2~9단 · 곱셈표), KoreanDictPage(단어장 검색 + WordCardView)
+  - Home/SubjectCard: 마스코트 과목 카드 (국어 단어장 · 수학 연습 · 한자 공부 · 사전)
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
   - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
 - SelfStudy.Android (net10.0-android, .NET for Android, 솔루션 SelfStudy.Android.sln): Core 를 그대로 쓰고 화면만 안드로이드 뷰로
-  - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림). Windows Gui 와 같은 화면 · 같은 이름으로 옮김 (Home · Vocab · Hanja · Arithmetic · Hint · Today)
+  - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림). Windows Gui 와 같은 화면 · 같은 이름으로 옮김 (Home · Vocab · Hanja · Arithmetic · Hint · Today · Dictionary)
   - MainActivity: 위 막대(처음 화면 · 오늘의 학습 · 설정 ▾ = 수학 연습 설정 · 오답 노트 · 배경 음악 · 정보) + Page 바꿔 끼우기, 뒤로 가기 = Page.OnBack → 처음 화면, 가로 고정
   - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets 의 words.json · hanja.json, 기록 FilesDir/records/study.json)
   - Hint/BeadLayout 은 Windows 와 같은 코드 (System.Drawing.PointF), BeadCanvas 는 구슬 단위 → px 로 바꿔 그림
@@ -50,7 +51,7 @@
 ## UI 테마 ('동물 친구들 튜터', doc/UI)
 
 - doc/UI/README_v2.md · theme_animal_tutor_v2.json · 목표 화면(Main.webp · Math.png · Mathwork.png) · 원본 그림(*.png.png, 2048px)
-- tools/build_assets.ps1: 원본을 줄여(마스코트 512px · 아이콘 128px) 공용 폴더 assets/ui 에 넣고 테마 json 을 assets/ui/theme.json 으로 복사. assets/ui 는 저장소에 넣음 (Windows Gui 임베디드 + Android 공용), doc/UI 원본 그림은 넣지 않음
+- tools/build_assets.ps1: 원본을 줄여(마스코트 512px · 아이콘 128px, 사전 카드 mascot_dic.png) 공용 폴더 assets/ui 에 넣고, doc/UI/Appicon.png → 안드로이드 앱 아이콘(Resources/mipmap-*: appicon · 적응형 foreground 76% · background 가장자리 색), 테마 json 을 assets/ui/theme.json 으로 복사. assets/ui 는 저장소에 넣음 (Windows Gui 임베디드 + Android 공용), doc/UI 원본 그림은 넣지 않음
 - 색은 Theme 에서 theme.json 경로로 읽음 (없으면 같은 기본값). 글꼴은 추천 글꼴(주아 · 나눔스퀘어라운드 · 카페24 써라운드) 중 설치된 것 → 맑은 고딕
 - 레이아웃 표(Ui.Stack · CenteredRow)는 투명 → 바탕 무늬가 보임. 새 그리기 컨트롤은 PaintedControl 을 상속
 
@@ -85,7 +86,7 @@
 - 1~5단계 완료: 단어 카드(한자 유무), 한 자리 · 두 자리 덧셈 · 뺄셈, 가로식 · 세로식(받아올림 메모 칸), 구슬 힌트(받아올림 · 받아내림 포함)
 - 6단계 일부: 학습 기록, 효과음(시스템 소리), 단어 퀴즈, 틀린 문제 다시 풀기 / 남음: TTS
 - 오늘의 학습: 수학만 (모두 맞힐 때까지 판마다 기록, 오답 노트). 국어 단어장 · 한자는 아직
-- 한자 사전: 사전 모드 (검색 · 급수별 목록 · 카드). 부수 훈음은 부수 글자가 배정한자에 있을 때만 (宀 · 隹 등은 없음)
+- 한자: 한자 공부(급수 단위 칸 목록 · 카드), 사전 모드 › 한자 사전 (검색 · 급수 까지 목록 · 카드). 사전 모드에 구구단 · 국어 사전(단어장 검색)도. 부수 훈음은 부수 글자가 배정한자에 있을 때만 (宀 · 隹 등은 없음)
 
 ## 주의
 

@@ -5,12 +5,13 @@ using SelfStudy.Gui.Common;
 
 namespace SelfStudy.Gui.Vocab;
 
-/// <summary>단어 퀴즈: 뜻 보고 낱말 고르기 · 한자 보고 읽는 소리 고르기 (틀리면 다시 고름)</summary>
+/// <summary>단어 퀴즈: 뜻 보고 낱말 고르기 · 한자 보고 읽는 소리 고르기, 또는 초성 퀴즈 (틀리면 다시 고름)</summary>
 public sealed class VocabQuizPage : StudyPage
 {
     public const int QuestionCount = 10;
 
     readonly IReadOnlyList<WordEntry> targets;
+    readonly bool initials;
     readonly List<QuizQuestion> questions;
     readonly Label progress = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleLeft);
     readonly Label prompt = Ui.Label("", 20f, Theme.Text, bold: true);
@@ -20,17 +21,22 @@ public sealed class VocabQuizPage : StudyPage
     readonly TableLayoutPanel endPanel;
     readonly TableLayoutPanel quizPanel;
     readonly Font hanjaFont = new(Theme.HanjaFontName, 60f);
+    readonly Font initialsFont = Theme.Font(56f, bold: true);
     readonly System.Windows.Forms.Timer nextTimer = new() { Interval = 1300 };
     int index, firstTry;
     bool missed;
 
-    public override string? PageTitle => "낱말 퀴즈";
+    public override string? PageTitle => initials ? "초성 퀴즈" : "낱말 퀴즈";
     public override BgmTrack Music => BgmTrack.Progress;
 
-    public VocabQuizPage(AppServices services, IReadOnlyList<WordEntry> targets) : base(services)
+    /// <param name="initials">초성 퀴즈 (아니면 뜻 · 한자 퀴즈)</param>
+    public VocabQuizPage(AppServices services, IReadOnlyList<WordEntry> targets, bool initials = false) : base(services)
     {
         this.targets = targets;
-        questions = WordQuiz.Create(targets, services.Words.Words, QuestionCount, services.Rng);
+        this.initials = initials;
+        questions = initials
+            ? WordQuiz.CreateInitials(targets, services.Words.Words, QuestionCount, services.Rng)
+            : WordQuiz.Create(targets, services.Words.Words, QuestionCount, services.Rng);
         for (int i = 0; i < 2; i++)
         {
             choicePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -46,7 +52,7 @@ public sealed class VocabQuizPage : StudyPage
         endPanel = Ui.Stack(60, 40);
         endPanel.Visible = false;
 
-        quizPanel = Ui.Stack(0, 10, 28, 46, 16);
+        quizPanel = Ui.Stack(0, 14, 26, 44, 16);
         quizPanel.Controls.Add(top, 0, 0);
         quizPanel.Controls.Add(prompt, 0, 1);
         quizPanel.Controls.Add(clue, 0, 2);
@@ -65,10 +71,10 @@ public sealed class VocabQuizPage : StudyPage
         var q = questions[index];
         missed = false;
         progress.Text = $"문제 {index + 1} / {questions.Count}    ★ {firstTry}";
-        prompt.Text = q.Prompt;
-        clue.Font = q.Kind == QuizKind.HanjaToWord ? hanjaFont : Theme.Font(28f);
-        clue.ForeColor = q.Kind == QuizKind.HanjaToWord ? Theme.HanjaColor : Theme.Text;
-        clue.Text = q.Kind == QuizKind.HanjaToWord ? q.Answer.Hanja : q.Answer.Meaning;
+        prompt.Text = q.Hint is { } hint ? $"{q.Prompt}\n{hint}" : q.Prompt;
+        clue.Font = q.Kind switch { QuizKind.HanjaToWord => hanjaFont, QuizKind.InitialsToWord => initialsFont, _ => Theme.Font(28f) };
+        clue.ForeColor = q.Kind switch { QuizKind.HanjaToWord => Theme.HanjaColor, QuizKind.InitialsToWord => Theme.Blue, _ => Theme.Text };
+        clue.Text = q.Kind == QuizKind.InitialsToWord ? string.Join(" ", q.Clue.ToCharArray()) : q.Clue;
         feedback.Text = "";
 
         choicePanel.SuspendLayout();
@@ -117,7 +123,7 @@ public sealed class VocabQuizPage : StudyPage
         endPanel.Controls.Add(Ui.Label($"{questions.Count}문제 중 {firstTry}문제를 한 번에 맞혔어요!\n{msg}", 26f, Theme.Text, bold: true), 0, 0);
         endPanel.Controls.Add(Ui.CenteredRow(
             Ui.Button("단어장으로", Theme.Gray, 18f, (_, _) => Navigator.Show(new VocabPage(Services))),
-            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new VocabQuizPage(Services, targets)))), 0, 1);
+            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new VocabQuizPage(Services, targets, initials)))), 0, 1);
         quizPanel.Visible = false;
         endPanel.Visible = true;
         endPanel.BringToFront();
@@ -127,7 +133,7 @@ public sealed class VocabQuizPage : StudyPage
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { nextTimer.Dispose(); hanjaFont.Dispose(); }
+        if (disposing) { nextTimer.Dispose(); hanjaFont.Dispose(); initialsFont.Dispose(); }
         base.Dispose(disposing);
     }
 }

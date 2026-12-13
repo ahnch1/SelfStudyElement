@@ -59,7 +59,7 @@ public static class AppTheme
     public static readonly Color Gray = Color.Rgb(150, 150, 150);
     public static readonly Color Highlight = Color.Rgb(255, 241, 168);
     public static readonly Color HanjaColor = Color.Rgb(150, 60, 40);
-    public static SubjectStyle KoreanCard = null!, MathCard = null!, HanjaCard = null!;
+    public static SubjectStyle KoreanCard = null!, MathCard = null!, HanjaCard = null!, DictionaryCard = null!;
     public static Color StatusBadgeBack, StatusBadgeText, SummaryPillBack, SummaryPillText, FooterText;
     public static ButtonStyle BackButton = null!, StartButton = null!, ContinueButton = null!, SettingsButton = null!, TodayButton = null!,
         WrongNoteButton = null!, QuitButton = null!, PrevButton = null!, NextButton = null!, KeyNumber = null!, KeyBack = null!,
@@ -87,6 +87,7 @@ public static class AppTheme
         KoreanCard = new(C("home_screen.korean_card.header", "#DBEFFA"), C("home_screen.korean_card.body", "#9CD1F1"), C("home_screen.korean_card.border", "#6BAED6"), Assets.MascotPuppy);
         MathCard = new(C("home_screen.math_card.header", "#FEE8D0"), C("home_screen.math_card.body", "#F7B267"), C("home_screen.math_card.border", "#E89242"), Assets.MascotRabbit);
         HanjaCard = new(C("home_screen.hanja_card.header", "#EDE2FA"), C("home_screen.hanja_card.body", "#B899DE"), C("home_screen.hanja_card.border", "#936EB3"), Assets.MascotOwl);
+        DictionaryCard = new(C("home_screen.dictionary_card.header", "#DDF3E4"), C("home_screen.dictionary_card.body", "#8FD0A6"), C("home_screen.dictionary_card.border", "#5FAE7E"), Assets.MascotDictionary);
         StatusBadgeBack = C("home_screen.status_badge.background", "#EDE2FA");
         StatusBadgeText = C("home_screen.status_badge.text", "#6B4FA2");
         SummaryPillBack = C("math_intro_screen.summary_pill.background", "#DCEEFB");

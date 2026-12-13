@@ -1,10 +1,11 @@
 using SelfStudy.Core.Hanja;
 using SelfStudy.Gui.Common;
+using SelfStudy.Gui.Dictionary;
 
 namespace SelfStudy.Gui.Hanja;
 
 /// <summary>
-/// 한자 사전: 맨 위 검색창(한글로 찾기) · 급수 고르기, 왼쪽 한자 목록(대표음 순서), 오른쪽 한자 카드.
+/// 사전 › 한자 사전: 맨 위 사전 탭, 검색창(한글로 찾기) · 급수 고르기, 왼쪽 한자 목록(대표음 순서), 오른쪽 한자 카드.
 /// 검색창에서 ↑ ↓ 로 목록을 움직일 수 있음
 /// </summary>
 public sealed class HanjaPage : StudyPage
@@ -21,10 +22,9 @@ public sealed class HanjaPage : StudyPage
 
     public HanjaPage(AppServices services) : base(services)
     {
-        var top = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 5 };
+        var top = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 5, BackColor = Color.Transparent };
         for (int i = 0; i < 4; i++) top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        top.Controls.Add(Ui.Button("◀ 처음으로", Theme.Gray, 13f, (_, _) => Navigator.GoHome()), 0, 0);
         var searchLabel = Ui.Label("찾기", 15f, Theme.Text, bold: true);
         searchLabel.AutoSize = true;
         searchLabel.Dock = DockStyle.None;
@@ -43,10 +43,11 @@ public sealed class HanjaPage : StudyPage
         body.Controls.Add(list, 0, 0);
         body.Controls.Add(card, 1, 0);
 
-        var layout = Ui.Stack(0, 0, 100);
-        layout.Controls.Add(top, 0, 0);
-        layout.Controls.Add(hint, 0, 1);
-        layout.Controls.Add(body, 0, 2);
+        var layout = Ui.Stack(0, 0, 0, 100);
+        layout.Controls.Add(DictionaryTabs.Bar(this, DictionaryKind.Hanja), 0, 0);
+        layout.Controls.Add(top, 0, 1);
+        layout.Controls.Add(hint, 0, 2);
+        layout.Controls.Add(body, 0, 3);
         Controls.Add(layout);
 
         BuildLevels();

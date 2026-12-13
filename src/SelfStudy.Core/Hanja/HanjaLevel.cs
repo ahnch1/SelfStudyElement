@@ -35,6 +35,9 @@ public readonly record struct HanjaLevel(int Code)
     public static IReadOnlyList<HanjaLevel> Exams { get; } =
         [new(80), new(72), new(70), new(62), new(60), new(52), new(50), new(42), new(40), new(32), new(30), new(20), new(10), new(02), new(00)];
 
+    /// <summary>이 한자가 처음 나오는 시험 급수 (12 = 2급 인명 · 지명용 → 2급)</summary>
+    public HanjaLevel Exam => Code == 12 ? new(20) : this;
+
     /// <summary>시험 급수의 읽기 범위 끝 (2급은 12 까지)</summary>
     public HanjaLevel ReadingLimit => Code == 20 ? new(12) : this;
 
