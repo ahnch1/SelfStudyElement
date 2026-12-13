@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    안드로이드 앱 (.NET for Android, net10.0-android): SelfStudy.Core 를 그대로 쓰고 화면만 안드로이드로 만든다.
+      공용 데이터  setting/words.json · hanja.json  → Assets (AndroidAsset)
+      공용 테마    assets/ui/*.png → drawable-nodpi,  assets/ui/theme.json → Assets
+    빌드: dotnet build src/SelfStudy.Android   (필요: dotnet workload android, JDK 17, Android SDK)
+    기기 실행: dotnet build src/SelfStudy.Android -t:Run   (USB 디버깅 기기 또는 에뮬레이터)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SelfStudy.Droid</RootNamespace> <!-- SelfStudy.Android 로 하면 Android.* 이름공간을 가림 -->
+    <ApplicationId>com.selfstudy.app</ApplicationId>
+    <ApplicationTitle>SelfStudy</ApplicationTitle>
+    <!-- 버전은 Directory.Build.props 한 곳에서: 표시 버전 = Version, 버전 코드 = AndroidVersionCode -->
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>$(AndroidVersionCode)</ApplicationVersion>
+    <!-- Core 는 System.Text.Json 리플렉션으로 JSON 을 읽음 → 트리밍이 Core 를 지우지 않게, 리플렉션 허용 -->
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SelfStudy.Core\SelfStudy.Core.csproj" />
+    <TrimmerRootAssembly Include="SelfStudy.Core" RootMode="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidAsset Include="$(SsRoot)setting\words.json;$(SsRoot)setting\hanja.json;$(SsRoot)assets\ui\theme.json" Link="Assets\%(Filename)%(Extension)" />
+    <AndroidResource Include="$(SsRoot)assets\ui\*.png" Link="Resources\drawable-nodpi\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

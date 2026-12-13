@@ -18,6 +18,28 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "android: build",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["build", "${workspaceFolder}/src/SelfStudy.Android", "-c", "Debug", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+            "group": "build",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "android: run (device)",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["build", "${workspaceFolder}/src/SelfStudy.Android", "-c", "Debug", "-t:Run", "/property:GenerateFullPaths=true"],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "android: release (apk/aab)",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["publish", "${workspaceFolder}/src/SelfStudy.Android", "-c", "Release", "/property:GenerateFullPaths=true"],
+            "problemMatcher": "$msCompile"
+        },
+        {
             "label": "test",
             "type": "process",
             "command": "dotnet",

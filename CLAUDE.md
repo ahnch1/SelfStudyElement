@@ -22,6 +22,11 @@
   - Home/SubjectCard: 마스코트 과목 카드
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
   - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
+- SelfStudy.Android (net10.0-android, .NET for Android, 솔루션 SelfStudy.Android.sln): Core 를 그대로 쓰고 화면만 안드로이드 뷰로
+  - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림), AppData(Assets 의 words.json · hanja.json, 기록 FilesDir/records/study.json), AppTheme(assets/ui/theme.json), MainActivity(시작 화면: 과목 카드)
+  - setting/*.json · assets/ui/theme.json → AndroidAsset, assets/ui/*.png → drawable-nodpi (Resource.Drawable.mascot_rabbit 등)
+  - 버전: Directory.Build.props 의 Version → 표시 버전, AndroidVersionCode → 버전 코드 (올릴 때 함께)
+  - Release 트리밍 partial + Core 는 루트로 보존 (System.Text.Json 리플렉션)
 - tests/SelfStudy.Core.Tests: xUnit
 
 ## 단어장 (setting/words.json)
@@ -62,6 +67,9 @@
 - dotnet test tests/SelfStudy.Core.Tests
 - VS2022: SelfStudy.sln 열고 시작 프로젝트 SelfStudy.Windows
 - VSCode: F5 (SelfStudy (Debug) / SelfStudy (Build)), 빌드 Ctrl+Shift+B
+- Android: dotnet build src/SelfStudy.Android (APK: bin/Debug/net10.0-android/com.selfstudy.app-Signed.apk), 기기 실행 -t:Run, 출시 dotnet publish -c Release (aab)
+  - 필요: dotnet workload android, JDK 17 (Microsoft OpenJDK), Android SDK (%LOCALAPPDATA%\Android\Sdk, platform 36). VSCode 작업 android: build · run · release
+  - Windows 솔루션(SelfStudy.sln)에는 넣지 않음 → Windows 빌드에 Android 도구가 필요 없음
 
 ## 진행 상황 (기획서 7장)
 
