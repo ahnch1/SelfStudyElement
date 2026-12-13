@@ -371,3 +371,5 @@ doc/Data/*.xls
 # UI 원본 그림 (2048px, 용량 큼) → tools/build_assets.ps1 로 줄인 것만 src/SelfStudy.Gui/Assets 에 넣음
 doc/UI/*.png
 doc/UI/*.webp
+# 배경 음악 원본 (1시간 · 큼) → tools/build_bgm.ps1 로 줄인 것만 assets/bgm 에 넣음
+doc/BGM/*.mp3

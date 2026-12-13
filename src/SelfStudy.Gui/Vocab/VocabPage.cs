@@ -15,6 +15,7 @@ public sealed class VocabPage : StudyPage
     readonly List<Func<WordEntry, bool>> filters = [];
 
     public override string? PageTitle => "국어 단어장";
+    public override BgmTrack Music => BgmTrack.Progress;
 
     public VocabPage(AppServices services) : base(services)
     {

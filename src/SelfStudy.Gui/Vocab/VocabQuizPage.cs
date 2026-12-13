@@ -25,6 +25,7 @@ public sealed class VocabQuizPage : StudyPage
     bool missed;
 
     public override string? PageTitle => "낱말 퀴즈";
+    public override BgmTrack Music => BgmTrack.Progress;
 
     public VocabQuizPage(AppServices services, IReadOnlyList<WordEntry> targets) : base(services)
     {

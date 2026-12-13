@@ -34,6 +34,9 @@ public sealed class StudyRecord
     public List<QuizLog> QuizLogs { get; set; } = [];
     public MathOptions? LastMathOptions { get; set; }
 
+    /// <summary>배경 음악 끔 (설정 › 배경 음악)</summary>
+    public bool MusicOff { get; set; }
+
     /// <summary>오늘의 학습 (날짜별로 골라 봄)</summary>
     public List<StudyTask> Tasks { get; set; } = [];
 
@@ -61,6 +64,21 @@ public sealed class StudyRecord
 
     /// <summary>그날 시작한 학습 (시작한 순서)</summary>
     public IReadOnlyList<StudyTask> TasksOn(DateTime day) => Tasks.Where(t => t.Started.Date == day.Date).OrderBy(t => t.Started).ToList();
+
+    /// <summary>그날 한 수학 세트 (수학 연습만, 시작한 순서)</summary>
+    public IReadOnlyList<StudyTask> MathSetsOn(DateTime day) => TasksOn(day).Where(t => t.Kind == StudyKind.Math).ToList();
+
+    /// <summary>그날 같은 설정으로 한 수학 세트 중 가장 늦게 시작한 것 (없으면 null)</summary>
+    public StudyTask? FindMathSet(MathOptions options, DateTime day) =>
+        MathSetsOn(day).LastOrDefault(t => t.IsSameSet(StudyKind.Math, options));
+
+    /// <summary>같은 세트를 새 문제로 다시: 이전 기록을 덮어씀 (오답 노트 · 판 기록 MathLogs 는 그대로 둠)</summary>
+    public StudyTask OverwriteTask(StudyTask task, IReadOnlyList<MathProblem> problems, DateTime when)
+    {
+        if (!Tasks.Contains(task)) throw new ArgumentException("기록에 없는 학습이에요.", nameof(task));
+        task.Restart(problems, when);
+        return task;
+    }
 
     /// <summary>그날 학습 진행 상황 (완료 · 진행중 개수, 달력용)</summary>
     public (int Done, int InProgress) ProgressOn(DateTime day)

@@ -100,4 +100,34 @@ public class StudyTaskTests
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void FindsSameSetAndOverwrites()
+    {
+        var data = new StudyRecord();
+        var vertical = MathOptions.Default with { Layout = LayoutMode.Vertical };
+        var first = data.StartTask(StudyKind.Math, MathOptions.Default, [P1, P2], Day);
+        var other = data.StartTask(StudyKind.Math, vertical, [P3], Day.AddMinutes(1)); // 설정을 바꾸면 따로 기록
+        data.RecordRound(first, Play(first, P2), Day.AddMinutes(2));
+
+        Assert.Same(first, data.FindMathSet(MathOptions.Default, Day));
+        Assert.Same(other, data.FindMathSet(vertical, Day));
+        Assert.Null(data.FindMathSet(MathOptions.Default, Day.AddDays(1)));
+        Assert.Null(data.FindMathSet(MathOptions.Default with { Count = 20 }, Day));
+        Assert.Equal([first, other], data.MathSetsOn(Day));
+
+        var again = data.OverwriteTask(first, [P3, P1, P2], Day.AddMinutes(30));
+        Assert.Same(first, again);
+        Assert.Equal(2, data.Tasks.Count); // 새 기록을 더하지 않고 덮어씀
+        Assert.Equal(StudyStatus.InProgress, first.Status);
+        Assert.Empty(first.Rounds);
+        Assert.Null(first.Score);
+        Assert.Equal(3, first.Total);
+        Assert.Equal([P3, P1, P2], first.Pending);
+        Assert.Equal(Day.AddMinutes(30), first.Started);
+        Assert.Equal([other, first], data.MathSetsOn(Day)); // 다시 시작한 시각 순
+        Assert.Single(data.MathLogs); // 지난 판 기록은 남김
+
+        Assert.Throws<ArgumentException>(() => data.OverwriteTask(StudyTask.Start(StudyKind.Math, vertical, [P1], Day), [P1], Day));
+    }
 }

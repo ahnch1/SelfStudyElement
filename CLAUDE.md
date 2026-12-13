@@ -10,12 +10,12 @@
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
   - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
   - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정, 오늘의 학습 Tasks, 오답 노트 WrongNotes, RecordRound), RecordStore(JSON, 임시 파일 후 바꿔치기)
-    - StudyTask: 오늘의 학습 하나 (수학 · 오답 노트 풀기). Pending = 다음 판 문제, 판마다 Rounds 에 기록, 한 번에 맞히지 못한 문제를 모두 맞힐 때까지 반복 → 완료. 점수 = 첫 판 한 번에 맞힌 비율
+    - StudyTask: 오늘의 학습 하나 = 세트 (수학 · 오답 노트 풀기). 같은 세트 = 같은 종류 · 같은 설정 (IsSameSet), 설정을 바꾸면 따로 기록, 덮어쓰기(OverwriteTask) = 같은 기록을 새 문제로 처음부터 (MathLogs · 오답 노트는 남김). Pending = 다음 판 문제, 판마다 Rounds 에 기록, 한 번에 맞히지 못한 문제를 모두 맞힐 때까지 반복 → 완료. 점수 = 첫 판 한 번에 맞힌 비율
     - WrongNote: 한 학습에서 같은 문제를 2판(RepeatThreshold) 이상 한 번에 못 맞히면 오답 노트에. 오답 노트 풀기에서 한 번에 맞히면 익힘(Mastered), 다시 계속 틀리면 연습 중
   - Text/Korean: 은/는, 우리말 수 세기 / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 설정 + 시작 · 이어 하기, MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
   - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴 · ButtonStyle · SubjectStyle, 한자 글꼴은 Noto Serif KR → 바탕), ThemeSpec(theme.json 읽기) · Assets(임베디드 그림)
   - Common/RoundButton(둥근 입체 버튼, Ui.Button 이 모두 이걸 만듦, 바탕색 → Theme.StyleFor: 회색 = 베이지 돌아가기), ThemeControls(PaintedControl 투명 바탕 · ImageBox · PillLabel 알약 배지 · SpeechBubble 말풍선 · FooterBanner 아래 띠), StudyPage.Decorated(바탕 발자국 · 별 무늬)
@@ -51,6 +51,12 @@
 - 색은 Theme 에서 theme.json 경로로 읽음 (없으면 같은 기본값). 글꼴은 추천 글꼴(주아 · 나눔스퀘어라운드 · 카페24 써라운드) 중 설치된 것 → 맑은 고딕
 - 레이아웃 표(Ui.Stack · CenteredRow)는 투명 → 바탕 무늬가 보임. 새 그리기 컨트롤은 PaintedControl 을 상속
 
+## 배경 음악 (doc/BGM)
+
+- tools/build_bgm.ps1: doc/BGM 원본(Menu.mp3 · Progress.mp3, 1시간, 저장소에 넣지 않음)을 MP3 64kbps 모노로 다시 인코딩해 assets/bgm/menu.mp3 · progress.mp3 (저장소에 넣음, 각 약 27MB). Windows 내장 Media Foundation 사용 (ffmpeg 필요 없음)
+- 빌드 때 exe 옆 bgm\ 로 복사 (build/AppFiles.targets). Gui/Common/BgmPlayer: MCI 반복 재생, 곡을 바꾸면 이전 곡은 멈춰 두고 돌아오면 이어서, 창을 내리면 멈춤
+- 화면마다 StudyPage.Music: 기본 Menu, 학습 중(MathPlayPage · VocabPage · VocabQuizPage) = Progress. 설정 › 배경 음악 으로 켜기 · 끄기 (StudyRecord.MusicOff)
+
 ## 규칙
 
 - *.Core 는 net8.0 (Windows 전용 API·System.Drawing 금지) → 다른 플랫폼에서 그대로 재사용
@@ -67,7 +73,7 @@
 - dotnet test tests/SelfStudy.Core.Tests
 - VS2022: SelfStudy.sln 열고 시작 프로젝트 SelfStudy.Windows
 - VSCode: F5 (SelfStudy (Debug) / SelfStudy (Build)), 빌드 Ctrl+Shift+B
-- Android: dotnet build src/SelfStudy.Android (APK: bin/Debug/net10.0-android/com.selfstudy.app-Signed.apk), 기기 실행 -t:Run, 출시 dotnet publish -c Release (aab)
+- Android (자세히: 기획서 9장): dotnet build src/SelfStudy.Android (APK: bin/Debug/net10.0-android/com.selfstudy.app-Signed.apk), 기기 실행 -t:Run, 출시 dotnet publish -c Release (aab)
   - 필요: dotnet workload android, JDK 17 (Microsoft OpenJDK), Android SDK (%LOCALAPPDATA%\Android\Sdk, platform 36). VSCode 작업 android: build · run · release
   - Windows 솔루션(SelfStudy.sln)에는 넣지 않음 → Windows 빌드에 Android 도구가 필요 없음
 

@@ -291,3 +291,35 @@ self-study/
 - 부모용 화면: 학습 시간, 정답률 확인
 - 과학(물리,화학): 애니메이션 개념 추가
 - 한자 : 급수별 한자 추가
+---
+
+## 9. 안드로이드 빌드
+
+화면만 안드로이드로 새로 만들고, 로직(SelfStudy.Core)과 데이터(setting/words.json · hanja.json, assets/ui 테마 · 그림)는 Windows 판과 같은 것을 씁니다.
+
+### 9.1 준비물 (한 번만)
+- .NET SDK 10 + 안드로이드 워크로드: `dotnet workload install android`
+- JDK 17: Microsoft OpenJDK 17 (`winget install Microsoft.OpenJDK.17`)
+- Android SDK: `%LOCALAPPDATA%\Android\Sdk` (platform 36 · build-tools 36). Android Studio 의 SDK Manager 로 설치하거나 `dotnet build -t:InstallAndroidDependencies -f net10.0-android "-p:AndroidSdkDirectory=%LOCALAPPDATA%\Android\Sdk"` 로 받음
+- 실행할 기기: 폰의 개발자 옵션 › USB 디버깅을 켜고 USB 연결, 또는 Android Studio Device Manager 의 에뮬레이터
+
+### 9.2 프로젝트
+- `src/SelfStudy.Android` (net10.0-android), 솔루션 `SelfStudy.Android.sln` (Core · Android · 테스트)
+- Windows 솔루션 `SelfStudy.sln` 에는 넣지 않음 → Windows 판만 빌드할 때는 안드로이드 도구가 필요 없음
+- 앱 ID `com.selfstudy.app`, 표시 버전 = Directory.Build.props 의 `Version`, 버전 코드 = `AndroidVersionCode` (버전을 올릴 때 함께 올림, 0.5 → 5)
+
+### 9.3 빌드 · 실행
+| 할 일 | 명령 | 결과 |
+|------|------|------|
+| 빌드 (디버그) | `dotnet build src/SelfStudy.Android` | `src/SelfStudy.Android/bin/Debug/net10.0-android/com.selfstudy.app-Signed.apk` |
+| 기기에 설치 · 실행 | `dotnet build src/SelfStudy.Android -t:Run` | 연결된 폰 · 에뮬레이터에서 바로 실행 |
+| 출시용 | `dotnet publish src/SelfStudy.Android -c Release` | `bin/Release/net10.0-android/` 의 `.aab` (스토어) · `-Signed.apk` (직접 설치) |
+| 전체 확인 | `dotnet build SelfStudy.Android.sln` | Core · Android · 테스트 함께 빌드 |
+
+- VSCode: 작업(Ctrl+Shift+P › Run Task) `android: build` · `android: run (device)` · `android: release (apk/aab)`
+- APK 를 폰에 직접 설치: `adb install -r com.selfstudy.app-Signed.apk` (adb = `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`)
+- 출시용 서명: 지금은 디버그 키로 서명됨. 스토어에 올릴 때는 키스토어를 만들어 `AndroidKeyStore` · `AndroidSigningKeyStore` 등 속성으로 지정 (키 파일은 저장소에 넣지 않음)
+
+### 9.4 진행 상황
+- 시작 화면 (인사말 · 오늘의 학습 배지 · 동물 친구 과목 카드)까지. 과목 화면(단어장 · 수학 · 한자)은 차례로 옮겨 올 예정
+- 학습 기록은 앱 전용 폴더(FilesDir/records/study.json)에 저장 (Windows 판과 따로)

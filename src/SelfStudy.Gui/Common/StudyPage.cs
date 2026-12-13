@@ -63,6 +63,9 @@ public class StudyPage : UserControl
     /// <summary>창 제목에 붙는 화면 이름 (null = 프로그램 제목만)</summary>
     public virtual string? PageTitle => null;
 
+    /// <summary>이 화면의 배경 음악 (메뉴 화면 = Menu, 문제를 푸는 학습 화면 = Progress)</summary>
+    public virtual BgmTrack Music => BgmTrack.Menu;
+
     /// <summary>메인 창이 화면을 붙일 때 넣어 줌</summary>
     public INavigator Navigator { get; set; } = null!;
 

@@ -32,6 +32,21 @@ public sealed class StudyTask
         return new() { Kind = kind, Started = when, Options = options, Total = problems.Count, Pending = [.. problems] };
     }
 
+    /// <summary>같은 세트 = 같은 종류 · 같은 설정 (문제는 달라도 됨)</summary>
+    public bool IsSameSet(StudyKind kind, MathOptions options) =>
+        Kind == kind && Options is { } o && o.Normalize() == options.Normalize();
+
+    /// <summary>덮어쓰기: 새 문제로 처음부터 (이전 판 기록은 지움, 시작 시각 = 지금)</summary>
+    public void Restart(IReadOnlyList<MathProblem> problems, DateTime when)
+    {
+        if (problems.Count == 0) throw new ArgumentException("문제가 없어요.", nameof(problems));
+        Started = when;
+        Finished = null;
+        Total = problems.Count;
+        Pending = [.. problems];
+        Rounds = [];
+    }
+
     [JsonIgnore] public StudyStatus Status => Finished is null ? StudyStatus.InProgress : StudyStatus.Done;
 
     [JsonIgnore] public string Title => Kind == StudyKind.WrongNote ? "오답 노트" : "수학 연습";

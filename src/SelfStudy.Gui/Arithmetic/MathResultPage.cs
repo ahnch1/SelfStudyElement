@@ -12,12 +12,14 @@ namespace SelfStudy.Gui.Arithmetic;
 public sealed class MathResultPage : StudyPage
 {
     readonly MathSession session;
+    readonly StudyTask task;
 
     public override string? PageTitle => "수학 결과";
 
     public MathResultPage(AppServices services, MathSession session, StudyTask task) : base(services)
     {
         this.session = session;
+        this.task = task;
         int total = session.Count, ok = session.FirstTryCount;
         bool done = task.Status == StudyStatus.Done;
         string cheer = done
@@ -72,11 +74,6 @@ public sealed class MathResultPage : StudyPage
         Controls.Add(layout);
     }
 
-    void StartNew()
-    {
-        var problems = new ProblemGenerator(Services.Rng).Generate(session.Options);
-        var next = Services.Records.Data.StartTask(StudyKind.Math, session.Options, problems, DateTime.Now);
-        Services.SaveRecords();
-        MathPlayPage.Continue(Navigator, Services, next);
-    }
+    /// <summary>같은 세트를 새 문제로 (방금 끝낸 기록을 덮어쓸지 물음)</summary>
+    void StartNew() => MathStarter.Start(FindForm(), Services, Navigator, session.Options, task);
 }

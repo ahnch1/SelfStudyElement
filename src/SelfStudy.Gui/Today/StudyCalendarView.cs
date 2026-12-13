@@ -21,6 +21,19 @@ public sealed class StudyCalendarView : Control
 
     public event Action<DateTime>? DayClicked;
 
+    /// <summary>고른 날 (파란 테두리, null = 표시 안 함). 바꾸면 그 달을 보여 줌</summary>
+    public DateTime? Selected
+    {
+        get => selected;
+        set
+        {
+            selected = value?.Date;
+            if (selected is { } d) month = new DateTime(d.Year, d.Month, 1);
+            Invalidate();
+        }
+    }
+    DateTime? selected;
+
     public StudyCalendarView(StudyRecord data)
     {
         this.data = data;
@@ -92,6 +105,12 @@ public sealed class StudyCalendarView : Control
                 using var b = new SolidBrush(today ? Theme.Lighten(Theme.Orange, 0.7f) : Theme.Lighten(Theme.Highlight, 0.4f));
                 g.FillPath(b, path);
                 if (today) { using var pen = new Pen(Theme.Orange, Ui.S(2)); g.DrawPath(pen, path); }
+            }
+            if (selected == day)
+            {
+                using var path = Ui.RoundRect(box, Ui.S(8));
+                using var pen = new Pen(Theme.Blue, Ui.S(3));
+                g.DrawPath(pen, path);
             }
             // 모두 완료한 날: 오른쪽 아래 발자국 도장
             if (done > 0 && open == 0 && paw is not null)

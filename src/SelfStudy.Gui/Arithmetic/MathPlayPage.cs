@@ -32,6 +32,7 @@ public sealed class MathPlayPage : StudyPage
     bool flashOn;
 
     public override string? PageTitle => "수학 연습";
+    public override BgmTrack Music => BgmTrack.Progress;
 
     /// <summary>오늘의 학습의 남은 문제로 한 판을 시작</summary>
     public static void Continue(INavigator navigator, AppServices services, StudyTask task)

@@ -11,6 +11,7 @@ public sealed class MainForm : Form, INavigator
     readonly AppServices services;
     readonly Panel host = new() { Dock = DockStyle.Fill };
     StudyPage? current;
+    readonly BgmPlayer bgm = new(AppPaths.BgmDir);
 
     public MainForm(AppServices services)
     {
@@ -22,6 +23,7 @@ public sealed class MainForm : Form, INavigator
         BackColor = Theme.Background;
         Font = Theme.Body;
 
+        bgm.Enabled = !services.Records.Data.MusicOff;
         Controls.Add(host);
         Controls.Add(BuildMenu());
         Shown += (_, _) =>
@@ -46,6 +48,10 @@ public sealed class MainForm : Form, INavigator
         var settings = new ToolStripMenuItem("설정(&S)");
         settings.DropDownItems.Add(new ToolStripMenuItem("수학 연습 설정(&M)...", null, (_, _) => EditMathSettings()));
         settings.DropDownItems.Add(new ToolStripMenuItem("오답 노트(&W)", null, (_, _) => Show(new WrongNotePage(services))));
+        settings.DropDownItems.Add(new ToolStripSeparator());
+        var music = new ToolStripMenuItem("배경 음악(&B)") { CheckOnClick = true, Checked = bgm.Enabled };
+        music.CheckedChanged += (_, _) => SetMusic(music.Checked);
+        settings.DropDownItems.Add(music);
 
         var help = new ToolStripMenuItem("도움말(&H)");
         help.DropDownItems.Add(new ToolStripMenuItem("SelfStudy 정보(&A)", null, (_, _) => ShowAbout()) { ShortcutKeys = Keys.F1 });
@@ -68,6 +74,7 @@ public sealed class MainForm : Form, INavigator
         page.Navigator = this;
         host.Controls.Add(page);
         AppBranding.Apply(this, page.PageTitle);
+        bgm.Play(page.Music);
         page.Focus();
         page.OnEntered();
     }
@@ -94,6 +101,21 @@ public sealed class MainForm : Form, INavigator
         return true;
     }
 
+    /// <summary>배경 음악 켜기 · 끄기 (학습 기록에 저장 → 다음 실행에도)</summary>
+    void SetMusic(bool on)
+    {
+        bgm.Enabled = on;
+        services.Records.Data.MusicOff = !on;
+        services.SaveRecords();
+    }
+
+    /// <summary>창을 내리면 음악을 멈추고, 다시 올리면 이어서</summary>
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        bgm.Suspend(WindowState == FormWindowState.Minimized);
+    }
+
     void EditMathSettings()
     {
         if (MathSettingsForm.Edit(this, services)) current?.OnSettingsChanged();
@@ -114,6 +136,7 @@ public sealed class MainForm : Form, INavigator
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         current?.OnLeaving();
+        bgm.Dispose();
         base.OnFormClosing(e);
     }
 }
