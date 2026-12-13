@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
     공용 GUI 라이브러리 (Windows · WinForms): 셸과 화면들이 함께 쓰는 계약 · 테마 · 부품
       AppBranding  모든 창의 제목 · 아이콘
@@ -10,6 +10,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>SelfStudy.Gui</RootNamespace>
   </PropertyGroup>
+
+  <!-- 테마 그림 · 색: 솔루션 루트 공용 폴더 assets/ui (tools/build_assets.ps1 로 만듦, Android 와 함께 씀)
+       → 리소스 이름 SelfStudy.Gui.Assets.파일이름 -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(SsRoot)assets\ui\*.png;$(SsRoot)assets\ui\theme.json" LogicalName="SelfStudy.Gui.Assets.%(Filename)%(Extension)" Link="Assets\%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SelfStudy.Core\SelfStudy.Core.csproj" />

@@ -16,7 +16,8 @@ public abstract class ProblemView : Control
     {
         Problem = problem;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        BackColor = Theme.Background;
+        SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
     }
 
     public MathProblem Problem { get; }
@@ -36,11 +37,14 @@ public abstract class ProblemView : Control
     public abstract void Backspace();
     public abstract void ClearAnswer();
 
+    /// <summary>답을 칸에 채워 보여 줌 (맞힌 문제를 다시 볼 때)</summary>
+    public abstract void ShowAnswer(int value);
+
     protected Color MarkColor => mark switch
     {
         AnswerMark.Correct => Theme.Green,
         AnswerMark.Wrong => Theme.Orange,
-        _ => Theme.Line,
+        _ => Theme.ProblemBorder,
     };
 
     protected Color AnswerColor => mark == AnswerMark.Correct ? Theme.Green : Theme.Blue;
@@ -51,7 +55,7 @@ public abstract class ProblemView : Control
     {
         var card = CardRect;
         if (card.Width < 40 || card.Height < 40) return;
-        Ui.DrawCard(e.Graphics, card, MarkColor, Ui.S(mark == AnswerMark.None ? 2 : 5));
+        Ui.DrawCard(e.Graphics, card, MarkColor, Ui.S(mark == AnswerMark.None ? 4 : 6));
         e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         PaintProblem(e.Graphics, card);
     }
@@ -61,10 +65,15 @@ public abstract class ProblemView : Control
     /// <summary>입력 칸 (둥근 네모)</summary>
     protected void DrawInputBox(Graphics g, RectangleF r, bool active)
     {
-        using var path = Ui.RoundRect(r, r.Height * 0.15f);
-        using (var fill = new SolidBrush(active && !Locked ? Color.FromArgb(232, 243, 255) : Color.FromArgb(250, 250, 250)))
-            g.FillPath(fill, path);
-        using var pen = new Pen(active && !Locked ? Theme.Blue : Theme.Gray, active ? Ui.S(4) : Ui.S(2));
+        bool on = active && !Locked;
+        using var path = Ui.RoundRect(r, Math.Min(Ui.S(12), r.Height * 0.2f)); // 테마 answer_box_border_radius 12
+        if (on)
+        {
+            using var glow = new Pen(Color.FromArgb(70, Theme.AnswerActiveBorder), Ui.S(10));
+            g.DrawPath(glow, path);
+        }
+        using (var fill = new SolidBrush(on ? Theme.AnswerActiveBack : Theme.Card)) g.FillPath(fill, path);
+        using var pen = new Pen(on ? Theme.AnswerActiveBorder : Theme.AnswerBorder, on ? Ui.S(4) : Ui.S(3));
         g.DrawPath(pen, path);
     }
 

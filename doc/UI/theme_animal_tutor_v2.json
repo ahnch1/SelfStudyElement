@@ -1,0 +1,170 @@
+{
+  "theme_name": "Animal Friends Tutor (동물 친구들 튜터)",
+  "version": "2.0",
+  "app_name": "SelfStudy v0.5",
+  "colors": {
+    "background": {
+      "main": "#FDF5E2",
+      "bottom_banner": "#FFEDC9",
+      "card_surface": "#FFFFFF",
+      "calendar_surface": "#FEFEFE"
+    },
+    "text": {
+      "primary": "#5C4332",
+      "secondary": "#7A6252",
+      "on_button": "#FFFFFF",
+      "calendar_sunday": "#E05A5A",
+      "calendar_saturday": "#4A89DC",
+      "calendar_weekday": "#3D312A"
+    },
+    "home_screen": {
+      "korean_card": {
+        "header": "#DBEFFA",
+        "body": "#9CD1F1",
+        "border": "#6BAED6",
+        "mascot": "assets/mascot_puppy.png"
+      },
+      "math_card": {
+        "header": "#FEE8D0",
+        "body": "#F7B267",
+        "border": "#E89242",
+        "mascot": "assets/mascot_rabbit.png"
+      },
+      "hanja_card": {
+        "header": "#EDE2FA",
+        "body": "#B899DE",
+        "border": "#936EB3",
+        "mascot": "assets/mascot_owl.png"
+      },
+      "status_badge": {
+        "background": "#EDE2FA",
+        "text": "#6B4FA2"
+      }
+    },
+    "math_intro_screen": {
+      "back_button": {
+        "background": "#F6E7CB",
+        "border": "#DEC59E",
+        "text": "#5C4332"
+      },
+      "summary_pill": {
+        "background": "#DCEEFB",
+        "text": "#2D5F8B"
+      },
+      "btn_start": {
+        "background": "#F59342",
+        "hover": "#E68230",
+        "border": "#D97524",
+        "text": "#FFFFFF"
+      },
+      "btn_continue": {
+        "background": "#73BE77",
+        "hover": "#61AD65",
+        "border": "#529B56",
+        "text": "#FFFFFF"
+      },
+      "btn_settings": {
+        "background": "#6FB7E8",
+        "border": "#539ED1",
+        "text": "#FFFFFF",
+        "icon": "assets/icon_settings.png"
+      },
+      "btn_today": {
+        "background": "#A88AD8",
+        "border": "#8E6EC2",
+        "text": "#FFFFFF",
+        "icon": "assets/icon_star.png"
+      },
+      "btn_wrong_note": {
+        "background": "#A478C9",
+        "border": "#8A5EB0",
+        "text": "#FFFFFF",
+        "icon": "assets/icon_wrong_note.png"
+      }
+    },
+    "math_solve_screen": {
+      "top_bar": {
+        "btn_quit_bg": "#F2B6A0",
+        "btn_quit_border": "#DE9B84",
+        "btn_quit_text": "#5C4332",
+        "btn_prev_bg": "#9BB6E8",
+        "btn_prev_border": "#7E9CD4",
+        "btn_next_bg": "#86C2EB",
+        "btn_next_border": "#68A9D6",
+        "progress_dot_active": "#4A90D9",
+        "progress_dot_done": "#73BE77",
+        "progress_dot_pending_border": "#CBB6D9"
+      },
+      "problem_card": {
+        "background": "#FFFFFF",
+        "border": "#F2BFA8",
+        "carry_box_border": "#BDBDBD",
+        "digit_text": "#5C4332",
+        "line_color": "#5C4332",
+        "answer_box_bg": "#FFFFFF",
+        "answer_box_border": "#CFCFCF",
+        "answer_box_active_bg": "#E6F4FF",
+        "answer_box_active_border": "#5CA9E6"
+      },
+      "keypad": {
+        "number_bg": "#85C0E8",
+        "number_hover": "#6BAEDB",
+        "number_border": "#63A3CF",
+        "backspace_bg": "#DEC7A8",
+        "backspace_border": "#C4AA88",
+        "confirm_bg": "#8CC98E",
+        "confirm_hover": "#74B876",
+        "confirm_border": "#68A86A"
+      },
+      "tutor_area": {
+        "speech_bubble_bg": "#FFFFFF",
+        "speech_bubble_border": "#E3C9A8",
+        "speech_bubble_text": "#5C4332",
+        "hint_button_bg": "#B898DC",
+        "hint_button_border": "#9D7BC4",
+        "hint_button_text": "#FFFFFF",
+        "hint_icon": "assets/icon_marble.png",
+        "tutor_mascot_idle": "assets/mascot_rabbit.png",
+        "tutor_mascot_cheer": "assets/mascot_rabbit_cheer.png"
+      }
+    }
+  },
+  "typography": {
+    "recommended_fonts": [
+      "NanumSquareRound (나눔스퀘어라운드)",
+      "Jua (배달의민족 주아체)",
+      "Cafe24 Ssurround (카페24 써라운드)"
+    ],
+    "fallback_font": "Malgun Gothic",
+    "sizes": {
+      "main_title": 28,
+      "intro_title": 32,
+      "subtitle": 16,
+      "badge": 14,
+      "button_primary": 20,
+      "button_secondary": 15,
+      "math_digit": 52,
+      "keypad_digit": 22,
+      "speech_bubble": 16,
+      "footer_tip": 15
+    }
+  },
+  "layout": {
+    "card_border_radius": 20,
+    "button_border_radius": 14,
+    "pill_border_radius": 999,
+    "calendar_border_radius": 18,
+    "answer_box_border_radius": 12
+  },
+  "assets": {
+    "mascot_puppy": "assets/mascot_puppy.png",
+    "mascot_rabbit": "assets/mascot_rabbit.png",
+    "mascot_rabbit_cheer": "assets/mascot_rabbit_cheer.png",
+    "mascot_owl": "assets/mascot_owl.png",
+    "icon_star": "assets/icon_star.png",
+    "icon_paw": "assets/icon_paw.png",
+    "icon_marble": "assets/icon_marble.png",
+    "icon_wrong_note": "assets/icon_wrong_note.png",
+    "icon_settings": "assets/icon_settings.png"
+  }
+}

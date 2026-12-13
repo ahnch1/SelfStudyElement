@@ -116,5 +116,9 @@ public sealed class HanjaPage : StudyPage
         e.Handled = e.SuppressKeyPress = true;
     }
 
-    public override void OnEntered() => search.Focus();
+    public override void OnEntered()
+    {
+        search.Focus();
+        if (list.Selected is null) UpdateList(keepSelection: false); // 화면이 만들어지기 전에 고른 줄은 사라질 수 있음
+    }
 }

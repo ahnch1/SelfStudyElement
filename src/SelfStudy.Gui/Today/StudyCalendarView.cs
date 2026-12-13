@@ -6,7 +6,7 @@ namespace SelfStudy.Gui.Today;
 
 /// <summary>
 /// 오늘의 학습 달력: 한 달 칸마다 그날 진행 상황.
-/// 초록 = 모두 완료, 주황 = 진행중이 있음, 칸 아래 숫자 = 학습 개수, 오늘은 파란 테두리.
+/// 모두 완료한 날 = 발자국 도장 (테마 icon_paw), 진행중이 있는 날 = 주황 ●개수, 오늘 = 주황 둥근 칸.
 /// ◀ ▶ 로 달을 넘기고, 날짜를 누르면 DayClicked
 /// </summary>
 public sealed class StudyCalendarView : Control
@@ -24,8 +24,8 @@ public sealed class StudyCalendarView : Control
     public StudyCalendarView(StudyRecord data)
     {
         this.data = data;
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        BackColor = Theme.Background;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
         Size = new Size(Ui.S(340), Ui.S(300));
         Cursor = Cursors.Hand;
     }
@@ -35,7 +35,9 @@ public sealed class StudyCalendarView : Control
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var card = new RectangleF(Ui.S(2), Ui.S(2), Width - Ui.S(8), Height - Ui.S(9));
-        Ui.DrawCard(g, card, Theme.Line, Ui.S(2));
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        DrawSurface(g, card);
+        var paw = Assets.Get(Assets.Paw);
 
         int pad = Ui.S(8);
         var inner = Rectangle.Round(RectangleF.Inflate(card, -pad, -pad));
@@ -49,15 +51,23 @@ public sealed class StudyCalendarView : Control
         nextRect = new Rectangle(inner.Right - Ui.S(32), inner.Y, Ui.S(32), headerH);
         TextRenderer.DrawText(g, "◀", headFont, prevRect, Theme.Blue, center);
         TextRenderer.DrawText(g, "▶", headFont, nextRect, Theme.Blue, center);
-        TextRenderer.DrawText(g, $"{month.Year}년 {month.Month}월 학습", headFont,
-            new Rectangle(inner.X, inner.Y, inner.Width, headerH), Theme.Text, center);
+        string title = $"{month.Year}년 {month.Month}월 학습";
+        var titleRect = new Rectangle(inner.X, inner.Y, inner.Width, headerH);
+        TextRenderer.DrawText(g, title, headFont, titleRect, Theme.Weekday, center);
+        if (paw is not null)
+        {
+            int tw = TextRenderer.MeasureText(g, title, headFont).Width, ps = Ui.S(20);
+            int cx = titleRect.X + titleRect.Width / 2, py = titleRect.Y + (headerH - ps) / 2;
+            g.DrawImage(paw, cx - tw / 2 - ps - Ui.S(4), py, ps, ps);
+            g.DrawImage(paw, cx + tw / 2 + Ui.S(4), py, ps, ps);
+        }
 
         // 요일
         using var weekFont = Theme.PixelFont(Ui.S(12), bold: true);
         int y = inner.Y + headerH;
         for (int i = 0; i < 7; i++)
             TextRenderer.DrawText(g, WeekDays[i], weekFont, new Rectangle(inner.X + i * cellW, y, cellW, weekH),
-                i == 0 ? Theme.Orange : i == 6 ? Theme.Blue : Theme.SubText, center);
+                i == 0 ? Theme.Sunday : i == 6 ? Theme.Saturday : Theme.Weekday, center);
         y += weekH;
 
         // 날짜 칸
@@ -75,31 +85,40 @@ public sealed class StudyCalendarView : Control
             var box = Rectangle.Inflate(r, -Ui.S(2), -Ui.S(2));
 
             var (done, open) = data.ProgressOn(day);
-            Color? fill = open > 0 ? Theme.Lighten(Theme.Orange, 0.55f) : done > 0 ? Theme.Lighten(Theme.Green, 0.55f) : null;
-            if (fill is { } f || hover == day)
+            bool today = day == DateTime.Today;
+            if (today || hover == day)
             {
-                using var path = Ui.RoundRect(box, Ui.S(5));
-                using var b = new SolidBrush(fill ?? Theme.Highlight);
+                using var path = Ui.RoundRect(box, Ui.S(8));
+                using var b = new SolidBrush(today ? Theme.Lighten(Theme.Orange, 0.7f) : Theme.Lighten(Theme.Highlight, 0.4f));
                 g.FillPath(b, path);
+                if (today) { using var pen = new Pen(Theme.Orange, Ui.S(2)); g.DrawPath(pen, path); }
             }
-            if (day == DateTime.Today)
+            // 모두 완료한 날: 오른쪽 아래 발자국 도장
+            if (done > 0 && open == 0 && paw is not null)
             {
-                using var path = Ui.RoundRect(box, Ui.S(5));
-                using var pen = new Pen(Theme.Blue, Ui.S(2));
-                g.DrawPath(pen, path);
+                int ps = (int)(Math.Min(box.Width, box.Height) * 0.55f);
+                g.DrawImage(paw, box.Right - ps, box.Bottom - ps, ps, ps);
             }
 
-            int total = done + open;
-            var numRect = total > 0 ? new Rectangle(box.X, box.Y, box.Width, box.Height * 3 / 5) : box;
-            Color numColor = cell % 7 == 0 ? Theme.Orange : cell % 7 == 6 ? Theme.Blue : Theme.Text;
+            var numRect = open > 0 ? new Rectangle(box.X, box.Y, box.Width, box.Height * 3 / 5) : box;
+            Color numColor = cell % 7 == 0 ? Theme.Sunday : cell % 7 == 6 ? Theme.Saturday : Theme.Weekday;
             TextRenderer.DrawText(g, d.ToString(), dayFont, numRect, numColor, center);
-            if (total > 0)
-            {
-                string mark = open > 0 ? $"●{total}" : $"✓{total}";
-                TextRenderer.DrawText(g, mark, countFont, new Rectangle(box.X, numRect.Bottom - Ui.S(2), box.Width, box.Height - numRect.Height),
-                    open > 0 ? Theme.Orange : Theme.Green, center);
-            }
+            if (open > 0)
+                TextRenderer.DrawText(g, $"●{done + open}", countFont, new Rectangle(box.X, numRect.Bottom - Ui.S(2), box.Width, box.Height - numRect.Height),
+                    Theme.Orange, center);
         }
+    }
+
+    /// <summary>둥근 흰 판 (테마 calendar_border_radius 18) + 그림자</summary>
+    static void DrawSurface(Graphics g, RectangleF r)
+    {
+        float rad = Ui.S(18);
+        using (var shadow = Ui.RoundRect(new RectangleF(r.X + 2, r.Y + 4, r.Width, r.Height), rad))
+        using (var sb = new SolidBrush(Color.FromArgb(30, 90, 60, 30))) g.FillPath(sb, shadow);
+        using var path = Ui.RoundRect(r, rad);
+        using (var b = new SolidBrush(Theme.CalendarSurface)) g.FillPath(b, path);
+        using var pen = new Pen(Theme.Lighten(Theme.Line, 0.3f), Ui.S(2));
+        g.DrawPath(pen, path);
     }
 
     protected override void OnMouseClick(MouseEventArgs e)

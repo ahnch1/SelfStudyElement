@@ -18,35 +18,34 @@ public static class Ui
         return (int)Math.Round(px * dpiScale.Value);
     }
 
-    public static Button Button(string text, Color back, float size = 16f, EventHandler? click = null)
+    /// <summary>둥근 입체 버튼. 바탕색으로 테마 버튼 모양을 고름 (Theme.StyleFor: 회색 = 베이지 돌아가기 버튼)</summary>
+    public static RoundButton Button(string text, Color back, float size = 16f, EventHandler? click = null) =>
+        Button(text, Theme.StyleFor(back), size, click);
+
+    /// <summary>둥근 입체 버튼 (테마 모양 · 아이콘)</summary>
+    public static RoundButton Button(string text, ButtonStyle style, float size = 16f, EventHandler? click = null, string? icon = null)
     {
-        var b = new Button
+        var b = new RoundButton
         {
             Text = text,
-            BackColor = back,
-            ForeColor = Color.White,
             Font = Theme.Font(size, bold: true),
-            FlatStyle = FlatStyle.Flat,
-            UseVisualStyleBackColor = false,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Padding = new Padding(S(18), S(8), S(18), S(8)),
+            Padding = new Padding(S(20), S(8), S(20), S(8)),
             Margin = new Padding(S(8)),
-            Cursor = Cursors.Hand,
             TabStop = false,
+            Icon = icon is null ? null : Assets.Get(icon),
         };
-        b.FlatAppearance.BorderSize = 0;
-        b.FlatAppearance.MouseOverBackColor = Theme.Lighten(back, 0.15f);
-        b.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(back, 0.05f);
+        b.ApplyStyle(style);
         if (click is not null) b.Click += click;
         return b;
     }
 
-    /// <summary>버튼 색을 바꿀 때 마우스 효과 색도 함께</summary>
+    /// <summary>버튼 색을 바꿈 (반짝임 등)</summary>
     public static void Recolor(Button b, Color back)
     {
-        b.BackColor = back;
-        b.FlatAppearance.MouseOverBackColor = Theme.Lighten(back, 0.15f);
+        if (b is RoundButton rb) rb.ApplyStyle(Theme.StyleFor(back) with { Text = rb.ForeColor });
+        else b.BackColor = back;
     }
 
     /// <summary>
@@ -74,7 +73,7 @@ public static class Ui
     /// <summary>자식들을 가운데에 한 줄로</summary>
     public static TableLayoutPanel CenteredRow(params Control[] items)
     {
-        var row = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, RowCount = 1, ColumnCount = items.Length + 2 };
+        var row = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, RowCount = 1, ColumnCount = items.Length + 2, BackColor = Color.Transparent };
         row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         for (int i = 0; i < items.Length; i++)
         {
@@ -89,7 +88,7 @@ public static class Ui
     /// <summary>세로로 칸을 나눈 판 (rows: AutoSize = 0, 그 외 = 비율)</summary>
     public static TableLayoutPanel Stack(params float[] rows)
     {
-        var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rows.Length, Padding = new Padding(S(12)) };
+        var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rows.Length, Padding = new Padding(S(12)), BackColor = Color.Transparent };
         t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         foreach (var r in rows)
             t.RowStyles.Add(r <= 0 ? new RowStyle(SizeType.AutoSize) : new RowStyle(SizeType.Percent, r));
@@ -113,7 +112,7 @@ public static class Ui
     public static void DrawCard(Graphics g, RectangleF r, Color border, float borderWidth = 2f)
     {
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        float rad = Math.Min(r.Width, r.Height) * 0.06f;
+        float rad = Math.Min(S(20), Math.Min(r.Width, r.Height) * 0.2f); // 테마 card_border_radius 20
         using (var shadow = RoundRect(new RectangleF(r.X + 3, r.Y + 4, r.Width, r.Height), rad))
         using (var sb = new SolidBrush(Color.FromArgb(30, 0, 0, 0)))
             g.FillPath(sb, shadow);

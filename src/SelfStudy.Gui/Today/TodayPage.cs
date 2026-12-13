@@ -110,9 +110,20 @@ public sealed class TodayPage : StudyPage
             ]) { ForeColor = isDone ? Theme.Green : Theme.Orange, Tag = t });
         }
         list.EndUpdate();
+        SelectFirstOpen();
+    }
+
+    /// <summary>진행중인 첫 학습을 고름 (화면이 만들어지기 전에 고르면 사라질 수 있어 OnEntered 에서도 다시)</summary>
+    void SelectFirstOpen()
+    {
         var firstOpen = list.Items.Cast<ListViewItem>().FirstOrDefault(i => ((StudyTask)i.Tag!).Status == StudyStatus.InProgress);
-        if (firstOpen is not null) firstOpen.Selected = true;
+        if (firstOpen is not null) { firstOpen.Selected = true; firstOpen.Focused = true; }
         UpdateButtons();
+    }
+
+    public override void OnEntered()
+    {
+        if (list.SelectedItems.Count == 0) SelectFirstOpen();
     }
 
     StudyTask? Selected => list.SelectedItems.Count > 0 ? list.SelectedItems[0].Tag as StudyTask : null;

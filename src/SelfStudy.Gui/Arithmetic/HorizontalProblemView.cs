@@ -26,6 +26,8 @@ public sealed class HorizontalProblemView(MathProblem problem) : ProblemView(pro
 
     public override void ClearAnswer() { if (!Locked) { input = ""; Invalidate(); } }
 
+    public override void ShowAnswer(int value) { input = value.ToString(); Invalidate(); }
+
     protected override void PaintProblem(Graphics g, RectangleF card)
     {
         string left = $"{Problem.A} {Problem.Symbol} {Problem.B} = ";

@@ -6,7 +6,7 @@
 
 - SelfStudy.Core (net8.0): UI 무관 로직
   - Vocab/: WordEntry(낱말 · 한자 · 훈음 reading · 발음 pronunciation · 뜻 · 예문 · 학년 · 교재 source. 뜻이 없는 낱말도 있음 → 뜻·한자 있는 것만 퀴즈), WordBook(words.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 보기 4개)
-  - Arithmetic/: MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록)
+  - Arithmetic/: MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
   - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
   - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정, 오늘의 학습 Tasks, 오답 노트 WrongNotes, RecordRound), RecordStore(JSON, 임시 파일 후 바꿔치기)
@@ -15,9 +15,11 @@
   - Text/Korean: 은/는, 우리말 수 세기 / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 설정 + 시작 · 이어 하기, MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, 판 끝나면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 설정 + 시작 · 이어 하기, MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
-  - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴, 한자 글꼴은 Noto Serif KR → 바탕)
+  - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴 · ButtonStyle · SubjectStyle, 한자 글꼴은 Noto Serif KR → 바탕), ThemeSpec(theme.json 읽기) · Assets(임베디드 그림)
+  - Common/RoundButton(둥근 입체 버튼, Ui.Button 이 모두 이걸 만듦, 바탕색 → Theme.StyleFor: 회색 = 베이지 돌아가기), ThemeControls(PaintedControl 투명 바탕 · ImageBox · PillLabel 알약 배지 · SpeechBubble 말풍선 · FooterBanner 아래 띠), StudyPage.Decorated(바탕 발자국 · 별 무늬)
+  - Home/SubjectCard: 마스코트 과목 카드
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
   - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
 - tests/SelfStudy.Core.Tests: xUnit
@@ -36,6 +38,13 @@
 - tools/build_hanja.ps1 로 doc/Data/배정한자 전체 대표훈음 부수 음표 명기본(xls).xls 의 '배정한자' 탭에서 만듦 (Excel COM 필요, 직접 고치지 말고 다시 생성)
   - powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1 (스크립트는 UTF-8 BOM 유지: PS 5.1 이 BOM 없으면 CP949 로 읽음)
 - 5978자. 급수별 읽기 범위 글자 수는 엑셀 일러두기 표와 같음 (특급Ⅱ만 표 4918, 데이터 4650 → 데이터 기준, 테스트가 검사)
+
+## UI 테마 ('동물 친구들 튜터', doc/UI)
+
+- doc/UI/README_v2.md · theme_animal_tutor_v2.json · 목표 화면(Main.webp · Math.png · Mathwork.png) · 원본 그림(*.png.png, 2048px)
+- tools/build_assets.ps1: 원본을 줄여(마스코트 512px · 아이콘 128px) 공용 폴더 assets/ui 에 넣고 테마 json 을 assets/ui/theme.json 으로 복사. assets/ui 는 저장소에 넣음 (Windows Gui 임베디드 + Android 공용), doc/UI 원본 그림은 넣지 않음
+- 색은 Theme 에서 theme.json 경로로 읽음 (없으면 같은 기본값). 글꼴은 추천 글꼴(주아 · 나눔스퀘어라운드 · 카페24 써라운드) 중 설치된 것 → 맑은 고딕
+- 레이아웃 표(Ui.Stack · CenteredRow)는 투명 → 바탕 무늬가 보임. 새 그리기 컨트롤은 PaintedControl 을 상속
 
 ## 규칙
 

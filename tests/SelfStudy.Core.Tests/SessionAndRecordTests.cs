@@ -31,6 +31,33 @@ public class SessionAndRecordTests
     }
 
     [Fact]
+    public void FreeNavigationAndNextOpenProblem()
+    {
+        var s = new MathSession(MathOptions.Default,
+            [new MathProblem(1, 1, MathOp.Add), new MathProblem(2, 2, MathOp.Add), new MathProblem(3, 3, MathOp.Add)]);
+        Assert.False(s.CanGoPrevious);
+        s.Go(1);
+        s.Go(1);
+        Assert.Equal(2, s.Index);
+        Assert.False(s.CanGoNext);
+        s.Go(1);
+        Assert.Equal(2, s.Index); // 끝에서는 그대로
+        Assert.True(s.Submit(6));
+        Assert.True(s.MoveNext()); // 앞에서부터 안 끝난 문제
+        Assert.Equal(0, s.Index);
+        s.Submit(2);
+        Assert.True(s.MoveNext());
+        Assert.Equal(1, s.Index);
+        s.Go(-1);
+        Assert.True(s.Current.Solved); // 맞힌 문제도 다시 볼 수 있음
+        Assert.False(s.IsFinished);
+        s.Go(1);
+        s.Submit(4);
+        Assert.False(s.MoveNext());
+        Assert.True(s.IsFinished);
+    }
+
+    [Fact]
     public void RecordRoundTrip()
     {
         string dir = Path.Combine(Path.GetTempPath(), "selfstudy-test-" + Guid.NewGuid().ToString("N"));

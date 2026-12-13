@@ -67,6 +67,13 @@ public sealed class VerticalProblemView : ProblemView
         Invalidate();
     }
 
+    public override void ShowAnswer(int value)
+    {
+        for (int col = 0; col < columns; col++) cells[columns - 1 - col] = DigitAt(value, col);
+        active = 0;
+        Invalidate();
+    }
+
     static int? DigitAt(int number, int columnFromRight)
     {
         string s = number.ToString();
@@ -102,7 +109,7 @@ public sealed class VerticalProblemView : ProblemView
                 float m = cs * 0.5f;
                 var r = new RectangleF(x0 + c * cs + (cs - m) / 2f, y + cs * 0.04f, m, m);
                 memoRects[c] = r;
-                using var pen = new Pen(Theme.Gray, 1.5f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
+                using var pen = new Pen(Theme.CarryBorder, Math.Max(2f, cs * 0.04f)) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
                 g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
                 if (memo[c]) DrawCentered(g, "1", mf, Theme.Orange, r);
             }
