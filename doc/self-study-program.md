@@ -265,7 +265,7 @@ self-study/
 │   ├─ math.js         # 문제 생성/채점
 │   └─ hint.js         # 구슬 애니메이션 단계 정의
 └─ data/
-    └─ words.json      # 단어장 데이터
+    └─ kice_dict.json  # 단어장 데이터 (KICE 기초 어휘)
 ```
 
 ---
@@ -295,7 +295,7 @@ self-study/
 
 ## 9. 안드로이드 빌드
 
-화면만 안드로이드로 새로 만들고, 로직(SelfStudy.Core)과 데이터(setting/words.json · hanja.json, assets/ui 테마 · 그림)는 Windows 판과 같은 것을 씁니다.
+화면만 안드로이드로 새로 만들고, 로직(SelfStudy.Core)과 데이터(setting/kice_dict.json · hanja.json, assets/ui 테마 · 그림)는 Windows 판과 같은 것을 씁니다.
 
 ### 9.1 준비물 (한 번만)
 - .NET SDK 10 + 안드로이드 워크로드: `dotnet workload install android`

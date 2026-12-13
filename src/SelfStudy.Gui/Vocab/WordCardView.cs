@@ -4,8 +4,8 @@ using SelfStudy.Gui.Common;
 namespace SelfStudy.Gui.Vocab;
 
 /// <summary>
-/// 단어 카드 (기획서 3.2): 낱말(아주 크게) · 한자(한자어일 때만, 훈·음 함께) · 발음 · 뜻 · 예문 · 교재.
-/// 없는 칸은 그리지 않음
+/// 단어 카드 (기획서 3.2): 낱말(아주 크게) · 품사 · 한자(한자어일 때만, 훈·음 함께) · 발음 · 뜻(여럿이면 번호) · 예문 · 학년.
+/// 없는 칸은 그리지 않음. 뜻이 많아 넘치면 글자를 줄이고, 그래도 넘치면 앞의 뜻만 (몇 개 더 있는지 표시)
 /// </summary>
 public sealed class WordCardView : Control
 {
@@ -55,32 +55,44 @@ public sealed class WordCardView : Control
         var chars = word.HanjaChars();
         string hanjaText = string.Join(" ", chars.Select(c => c.Char));
         string readText = string.Join("     ", chars.Where(c => c.Reading is not null).Select(c => $"{c.Char} {c.Reading}"));
-        string meaning = word.HasMeaning ? $"뜻: {word.Meaning}" : "";
         string example = string.IsNullOrEmpty(word.Example) ? "" : $"예문: {word.Example}";
         string sound = word.Pronunciation is { } p ? $"[소리 나는 대로]  /{p}/" : "";
 
-        var blocks = new List<(string Text, Font Font, Color Color, int Gap)> { (wordText, wordFont, Theme.Text, 0) };
-        if (chars.Count > 0) blocks.Add((hanjaText, hanjaFont, Theme.HanjaColor, 0));
-        if (readText.Length > 0) blocks.Add((readText, readFont, Theme.SubText, Ui.S(4)));
-        if (sound.Length > 0) blocks.Add((sound, bodyFont, Theme.Purple, Ui.S(8)));
-        if (meaning.Length > 0) blocks.Add((meaning, bodyFont, Theme.Text, (int)(h * 0.06f)));
-        if (example.Length > 0) blocks.Add((example, bodyFont, Theme.Blue, (int)(h * 0.025f)));
+        var blocks = new List<Block> { new(wordText, wordFont, Theme.Text, 0) };
+        if (word.Pos is { } pos) blocks.Add(new(pos, readFont, Theme.Purple, Ui.S(2)));
+        if (chars.Count > 0) blocks.Add(new(hanjaText, hanjaFont, Theme.HanjaColor, 0));
+        if (readText.Length > 0) blocks.Add(new(readText, readFont, Theme.SubText, Ui.S(4)));
+        if (sound.Length > 0) blocks.Add(new(sound, bodyFont, Theme.Purple, Ui.S(8)));
+        if (example.Length > 0) blocks.Add(new(example, bodyFont, Theme.Blue, (int)(h * 0.025f)));
 
-        var sizes = blocks.Select(b => TextRenderer.MeasureText(g, b.Text, b.Font, new Size(textW, 0), Center)).ToList();
+        float bottomH = readFont.Height + Ui.S(24); // 아래 학년 줄 자리
+        var box = new Size(textW, 0);
+        int fixedH = blocks.Sum(b => b.Gap + TextRenderer.MeasureText(g, b.Text, b.Font, box, Center).Height);
+        var senses = word.Senses.Length > 0 ? word.Senses : word.HasMeaning ? [word.Meaning] : [];
+        if (senses.Length > 0)
+        {
+            int gap = (int)(h * 0.05f);
+            var (text, font) = FitSenses(g, senses, h, textW, (int)(card.Height - bottomH - Ui.S(24) - fixedH - gap));
+            int at = example.Length > 0 ? blocks.Count - 1 : blocks.Count;
+            blocks.Insert(at, new(text, font, Theme.Text, gap, senses.Length > 1));
+        }
+
+        var sizes = blocks.Select(b => TextRenderer.MeasureText(g, b.Text, b.Font, box, b.Left ? LeftText : Center)).ToList();
         int total = blocks.Sum(b => b.Gap) + sizes.Sum(s => s.Height);
-        float sourceH = word.Source is null ? 0 : readFont.Height + Ui.S(24); // 아래 교재 줄 자리
-        float y = card.Y + Math.Max(Ui.S(12), (card.Height - sourceH - total) / 2f);
+        float y = card.Y + Math.Max(Ui.S(12), (card.Height - bottomH - total) / 2f);
         int x = (int)(card.X + (card.Width - textW) / 2f);
         for (int i = 0; i < blocks.Count; i++)
         {
             y += blocks[i].Gap;
-            TextRenderer.DrawText(g, blocks[i].Text, blocks[i].Font, new Rectangle(x, (int)y, textW, sizes[i].Height), blocks[i].Color, Center);
+            int w = blocks[i].Left ? Math.Min(textW, sizes[i].Width) : textW;
+            int bx = blocks[i].Left ? x + (textW - w) / 2 : x;
+            TextRenderer.DrawText(g, blocks[i].Text, blocks[i].Font, new Rectangle(bx, (int)y, w + 2, sizes[i].Height), blocks[i].Color, blocks[i].Left ? LeftText : Center);
             y += sizes[i].Height;
+            if (blocks[i].Font != wordFont && blocks[i].Font != readFont && blocks[i].Font != hanjaFont && blocks[i].Font != bodyFont) blocks[i].Font.Dispose();
         }
 
-        if (word.Source is { } source)
         {
-            string src = $"{word.Grade}학년 · {source}";
+            string src = word.Source is { } source ? $"{word.Grade}학년 · {source}" : $"{word.Grade}학년 기초 어휘";
             var r = new Rectangle((int)card.X, (int)card.Bottom - readFont.Height - Ui.S(18), (int)card.Width - Ui.S(24), readFont.Height + Ui.S(4));
             TextRenderer.DrawText(g, src, readFont, r, Theme.SubText, TextFormatFlags.Right | TextFormatFlags.NoPrefix);
         }
@@ -93,6 +105,27 @@ public sealed class WordCardView : Control
             var r = new Rectangle((int)card.Right - size.Width - Ui.S(24), (int)card.Y + Ui.S(16), size.Width, size.Height);
             TextRenderer.DrawText(g, badge, bf, r, mark == WordMark.Known ? Theme.Green : Theme.Orange);
         }
+    }
+
+    const TextFormatFlags LeftText = TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl;
+
+    record Block(string Text, Font Font, Color Color, int Gap, bool Left = false);
+
+    /// <summary>뜻들을 "1. …" 줄로 → room 높이에 들어가게 글자를 줄이고 (가장 작게 0.036), 그래도 넘치면 앞의 뜻만</summary>
+    static (string Text, Font Font) FitSenses(Graphics g, string[] senses, float h, int width, int room)
+    {
+        string Join(int n) => senses.Length == 1 ? senses[0]
+            : string.Join("\n", senses.Take(n).Select((s, i) => $"{i + 1}. {s}")) + (n < senses.Length ? $"\n… 뜻이 {senses.Length - n}개 더 있어요" : "");
+        Font? font = null;
+        foreach (float k in new[] { 0.052f, 0.046f, 0.041f, 0.036f })
+        {
+            font?.Dispose();
+            font = Theme.PixelFont(h * k);
+            if (TextRenderer.MeasureText(g, Join(senses.Length), font, new Size(width, 0), LeftText).Height <= room) return (Join(senses.Length), font);
+        }
+        int count = senses.Length - 1;
+        while (count > 1 && TextRenderer.MeasureText(g, Join(count), font!, new Size(width, 0), LeftText).Height > room) count--;
+        return (Join(count), font!);
     }
 
     /// <summary>글자 사이를 띄움: "학교" → "학 교"</summary>

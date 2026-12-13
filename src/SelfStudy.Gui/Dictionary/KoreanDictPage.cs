@@ -44,7 +44,7 @@ public sealed class KoreanDictPage : StudyPage
         var layout = Ui.Stack(0, 0, 0, 100);
         layout.Controls.Add(DictionaryTabs.Bar(this, DictionaryKind.Korean), 0, 0);
         layout.Controls.Add(top, 0, 1);
-        layout.Controls.Add(Ui.Label("낱말, 한자, 뜻으로 찾을 수 있어요 (예: 학교, 學, 배우다)", 12f, Theme.SubText, align: ContentAlignment.MiddleLeft), 0, 2);
+        layout.Controls.Add(Ui.Label("낱말이나 뜻풀이로 찾을 수 있어요 (예: 학교, 물건을 파는)", 12f, Theme.SubText, align: ContentAlignment.MiddleLeft), 0, 2);
         layout.Controls.Add(body, 0, 3);
         Controls.Add(layout);
 

@@ -59,7 +59,7 @@ public sealed class KoreanDictPage(MainActivity host) : Page(host)
         page.SetPadding(Ui.S(12), Ui.S(6), Ui.S(12), Ui.S(8));
         page.AddView(DictionaryTabs.Bar(Host, DictionaryKind.Korean), Ui.Lp(-1, -2));
         page.AddView(top, Ui.Lp(-1, -2));
-        page.AddView(Text("낱말, 한자, 뜻으로 찾을 수 있어요 (예: 학교, 學, 배우다)", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
+        page.AddView(Text("낱말이나 뜻풀이로 찾을 수 있어요 (예: 학교, 물건을 파는)", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
         page.AddView(body, Ui.Lp(-1, 0, 1));
         UpdateList();
         return page;

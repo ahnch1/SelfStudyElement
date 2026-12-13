@@ -1,8 +1,9 @@
+using System.Text.RegularExpressions;
 using SelfStudy.Core.Vocab;
 
 namespace SelfStudy.Core.Tests;
 
-/// <summary>배포하는 단어장 setting/words.json (tools/build_words.py 로 만든 것) 검사</summary>
+/// <summary>배포하는 단어장 setting/kice_dict.json (tools/build_kice.py 로 KICE 읽기 검사지 부록에서 만든 것) 검사</summary>
 public class WordsFileTests
 {
     static WordBook Load()
@@ -13,27 +14,38 @@ public class WordsFileTests
         return WordBook.Load(Path.Combine(dir!.FullName, "setting", WordBook.FileName));
     }
 
+    /// <summary>학년별 개수 = 부록 학년 머리말 (1학년(416개) …), 6학년은 부록에 없음</summary>
     [Fact]
-    public void LoadsWithoutDuplicates()
+    public void GradeCountsMatchTheBook()
     {
-        var words = Load().Words;
-        Assert.True(words.Count > 1000);
-        var dupes = words.GroupBy(w => w.Word.Replace(" ", "")).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
-        Assert.Empty(dupes);
+        var counts = Load().Words.GroupBy(w => w.Grade).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(new Dictionary<int, int> { [1] = 416, [2] = 329, [3] = 239, [4] = 88, [5] = 8 }, counts);
     }
 
     [Fact]
-    public void EveryWordIsCleanAndHasSource()
+    public void NumbersRunInOrderWithinGrade()
     {
+        foreach (var g in Load().Words.GroupBy(w => w.Grade))
+            Assert.Equal(Enumerable.Range(1, g.Count()), g.Select(w => w.No));
+    }
+
+    [Fact]
+    public void EveryWordHasPosAndCleanSenses()
+    {
+        string[] pos = ["명사", "대명사", "수사", "동사", "형용사", "관형사", "부사", "감탄사", "조사", "의존 명사", "보조 동사", "보조 형용사", "품사 없음"];
         foreach (var w in Load().Words)
         {
-            Assert.False(string.IsNullOrWhiteSpace(w.Source), w.Word);
-            Assert.DoesNotMatch(@"^\d+\s|\s\d+$|[,./]", w.Word); // 쪽수가 붙은 것
-            Assert.InRange(w.Grade, 1, 6);
-            if (w.HasHanja) Assert.Equal(w.HanjaChars().Count, w.Reading?.Length ?? 0);
+            Assert.Matches(@"^[가-힣]+( [가-힣]+)*$", w.Word);
+            Assert.NotNull(w.Pos);
+            Assert.All(w.Pos!.Split(" · "), p => Assert.Contains(p, pos));
+            Assert.NotEmpty(w.Senses);
+            Assert.Equal(w.Senses[0], w.Meaning);
+            // OCR 찌꺼기: 한글에 붙은 로마자 (갈비B벼), 괄호 밖 한자 · 낱자 조각 (口 卜). Au · cm 같은 로마자와 괄호 안 한자 풀이는 괜찮음
+            foreach (string s in w.Senses)
+                Assert.False(Regex.IsMatch(s, @"[A-Z][가-힣]|[가-힣][A-Za-z]|[一-鿿](?![^()]*\))"), $"{w.Word}: {s}");
         }
     }
 
     [Fact]
-    public void QuizHasEnoughWords() => Assert.True(Load().Words.Count(w => w.Quizzable) >= WordQuiz.ChoiceCount);
+    public void QuizHasEnoughWords() => Assert.True(Load().Words.Count(w => w.Quizzable) >= 1000);
 }

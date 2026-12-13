@@ -5,7 +5,7 @@
 ## 구조
 
 - SelfStudy.Core (net8.0): UI 무관 로직
-  - Vocab/: WordDictionary(국어 사전: 가나다 순, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻), WordEntry(낱말 · 한자 · 훈음 reading · 발음 pronunciation · 뜻 · 예문 · 학년 · 교재 source. 뜻이 없는 낱말도 있음 → 뜻·한자 있는 것만 퀴즈), WordBook(words.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
+  - Vocab/: WordDictionary(국어 사전: 가나다 순, 여러 학년에 있는 낱말은 하나만, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻풀이), WordEntry(낱말 · 품사 Pos · 뜻풀이 Senses · 학년 · 번호 No, Meaning = 첫 뜻, QuizMeaning = 낱말이 들어 있지 않은 첫 뜻 → 그런 뜻이나 한자가 있어야 퀴즈. 한자 · 훈음 · 발음 · 예문 · 교재는 파일에 있을 때만), WordBook(kice_dict.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
   - Arithmetic/: TimesTable(구구단 줄 · 같은 수 더하기), MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
   - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, OfExam = 그 급수에서 새로 배우는 한자만 (2급은 12 포함), 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
@@ -22,25 +22,26 @@
   - Dictionary/: 사전 모드 (시작 화면 사전 카드). DictionaryTabs(맨 위 탭: 한자 사전 · 구구단 · 국어 사전, 마지막 사전 기억), TimesTablePage · TimesTableView(2~9단 · 곱셈표), KoreanDictPage(단어장 검색 + WordCardView)
   - Home/SubjectCard: 마스코트 과목 카드 (국어 단어장 · 수학 연습 · 한자 공부 · 사전)
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
-  - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
+  - exe 옆 setting\kice_dict.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
 - SelfStudy.Android (net10.0-android, .NET for Android, 솔루션 SelfStudy.Android.sln): Core 를 그대로 쓰고 화면만 안드로이드 뷰로
   - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림). Windows Gui 와 같은 화면 · 같은 이름으로 옮김 (Home · Vocab · Hanja · Arithmetic · Hint · Today · Dictionary)
   - MainActivity: 위 막대(처음 화면 · 오늘의 학습 · 설정 ▾ = 수학 연습 설정 · 오답 노트 · 배경 음악 · 정보) + Page 바꿔 끼우기, 뒤로 가기 = Page.OnBack → 처음 화면, 가로 고정
-  - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets 의 words.json · hanja.json, 기록 FilesDir/records/study.json)
+  - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets 의 kice_dict.json · hanja.json, 기록 FilesDir/records/study.json)
   - Hint/BeadLayout 은 Windows 와 같은 코드 (System.Drawing.PointF), BeadCanvas 는 구슬 단위 → px 로 바꿔 그림
   - setting/*.json · assets/ui/theme.json → AndroidAsset, assets/ui/*.png → drawable-nodpi (Resource.Drawable.mascot_rabbit 등)
   - 버전: Directory.Build.props 의 Version → 표시 버전, AndroidVersionCode → 버전 코드 (올릴 때 함께)
   - Release 트리밍 partial + Core 는 루트로 보존 (System.Text.Json 리플렉션)
 - tests/SelfStudy.Core.Tests: xUnit
 
-## 단어장 (setting/words.json)
+## 단어장 (setting/kice_dict.json)
 
-- tools/build_words.py 로 doc/Data 교재 PDF에서 학습 단어만 뽑아 만듦 (python tools/build_words.py <pdftotext 경로>, 직접 고치지 말고 스크립트를 고친 뒤 다시 생성)
-  - 교과 속 어휘: 책 끝 색인 (과학 3~4학년은 단원 머리말), 꼼알어휘: 학습 어휘 35개 + 뜻 · 예문, 알맹이: 읽기 규칙 낱말 중 기본형 + 발음, 동시 자음편: 연습 낱말
-  - 제외: 어휘싹 1~6학년(스캔본, 글자 추출 불가 → OCR 필요), 동시 받침편(연습 낱말이 밑줄로만 표시)
-  - 띄어쓰기 무시 중복 제거(낮은 학년 우선), 학년 범위 교재는 낮은 학년
-  - tools/word_details.json: 손으로 쓴 한자 · 훈음 · 뜻 · 예문 (같은 낱말이 교재에 있으면 채워 넣음)
-- pdftotext 는 -enc UTF-8 필수 (기본 인코딩이면 한글이 빠짐)
+- KICE 읽기 검사지 (doc/Data/KICE Reading Inventory.pdf) 부록 '초등학교 기초 어휘' (PDF 163~263쪽): 1학년 416 · 2학년 329 · 3학년 239 · 4학년 88 · 5학년 8 = 1080개 (6학년은 없음). 항목 = 낱말 · 품사 pos · 학년 · 학년 안 번호 no · 뜻풀이 senses
+- tools/build_kice.py 로 만듦 (직접 고치지 말고 tools/kice_fixes.json 에 고친 것을 적고 다시 생성). PDF 는 스캔본 → Windows 내장 OCR (tools/ocr_pdf.ps1 · ocr_images.ps1, 설치할 것 없음), 중간 결과 doc/Data/kice_ocr (저장소에 넣지 않음, 지우면 다시 OCR)
+  - 표의 줄 = 어휘 칸 아래 파란 선. 어휘 칸은 여러 크기로 다시 읽어 다수결, 1080개 모두 그림과 대조해 kice_fixes.json 에 고침
+  - 뜻풀이 (tools/kice_lines.py): 줄마다 잘라 읽음. 짧은 줄은 Windows OCR 이 자주 틀림 → 잘 읽히는 줄(195쪽 '쪽지' 둘째 뜻)을 앞에 붙여 읽고 뗌, 여러 그림으로 다수결. 파란 번호 표시(「1」 [2] [ I ])는 지우고 읽고, 줄 맨 앞이 파랗면 새 뜻
+  - 확인할 것: doc/Data/kice_ocr/review.txt (품사 이름이 아닌 것, 한글답지 않은 뜻 줄)
+  - 품사가 낱말과 안 맞는 곳(정확하다 「명사」 등)은 책에 그렇게 인쇄된 것 → 그대로 둠
+- 이전 단어장(words.json · build_words.py · word_details.json, 교재 색인)은 폐기
 
 ## 한자 사전 (setting/hanja.json)
 

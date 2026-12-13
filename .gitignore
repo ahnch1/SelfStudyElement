@@ -368,6 +368,8 @@ _incoming/
 # 참고 자료 원본 (용량 큼, 저장소에 넣지 않음)
 doc/Data/*.pdf
 doc/Data/*.xls
+# KICE 어휘 OCR 중간 결과 (tools/build_kice.py 가 만듦)
+doc/Data/kice_ocr/
 # UI 원본 그림 (2048px, 용량 큼) → tools/build_assets.ps1 로 줄인 것만 src/SelfStudy.Gui/Assets 에 넣음
 doc/UI/*.png
 doc/UI/*.webp

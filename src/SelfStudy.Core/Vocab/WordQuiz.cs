@@ -25,13 +25,13 @@ public sealed record QuizQuestion(QuizKind Kind, WordEntry Answer, IReadOnlyList
     /// <summary>크게 보여 줄 문제 글자: 뜻 · 한자 · 초성</summary>
     public string Clue => Kind switch
     {
-        QuizKind.MeaningToWord => Answer.Meaning,
+        QuizKind.MeaningToWord => Answer.QuizMeaning ?? Answer.Meaning,
         QuizKind.HanjaToWord => Answer.Hanja ?? "",
         _ => Korean.Initials(Answer.Word),
     };
 
     /// <summary>초성 퀴즈의 도움말 (뜻이 있으면)</summary>
-    public string? Hint => Kind == QuizKind.InitialsToWord && Answer.HasMeaning ? $"뜻: {Answer.Meaning}" : null;
+    public string? Hint => Kind == QuizKind.InitialsToWord && Answer.QuizMeaning is { } m ? $"뜻: {m}" : null;
 
     public bool IsCorrect(string choice) => choice == Answer.Word;
 }
@@ -57,7 +57,7 @@ public static class WordQuiz
             wrong.Shuffle(rng);
             var choices = wrong.Take(ChoiceCount - 1).Append(answer.Word).ToList();
             choices.Shuffle(rng);
-            var kind = !answer.HasMeaning || (answer.HasHanja && rng.Coin()) ? QuizKind.HanjaToWord : QuizKind.MeaningToWord;
+            var kind = answer.QuizMeaning is null || (answer.HasHanja && rng.Coin()) ? QuizKind.HanjaToWord : QuizKind.MeaningToWord;
             questions.Add(new QuizQuestion(kind, answer, choices));
         }
         return questions;

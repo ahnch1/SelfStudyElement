@@ -2,10 +2,13 @@ using System.Text.Json;
 
 namespace SelfStudy.Core.Vocab;
 
-/// <summary>단어장 데이터 (words.json). 부모·교사가 파일을 직접 고쳐 단어를 더할 수 있다</summary>
+/// <summary>
+/// 단어장 데이터 (kice_dict.json: KICE 읽기 검사지 부록 초등학교 기초 어휘, tools/build_kice.py 로 만듦).
+/// 부모·교사가 파일을 직접 고쳐 단어를 더할 수 있다
+/// </summary>
 public sealed class WordBook
 {
-    public const string FileName = "words.json";
+    public const string FileName = "kice_dict.json";
 
     static readonly JsonSerializerOptions Options = new()
     {
@@ -38,8 +41,10 @@ public sealed class WordBook
             .Select(w => w! with
             {
                 Word = w.Word.Trim(),
+                Pos = string.IsNullOrWhiteSpace(w.Pos) ? null : w.Pos.Trim(),
+                Senses = (w.Senses ?? []).Select(x => x?.Trim() ?? "").Where(x => x.Length > 0).ToArray(),
                 Hanja = string.IsNullOrWhiteSpace(w.Hanja) ? null : w.Hanja.Trim(),
-                Meaning = w.Meaning?.Trim() ?? "",
+                Meaning = (string.IsNullOrWhiteSpace(w.Meaning) ? w.Senses?.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) : w.Meaning)?.Trim() ?? "",
                 Example = w.Example?.Trim() ?? "",
                 Pronunciation = string.IsNullOrWhiteSpace(w.Pronunciation) ? null : w.Pronunciation.Trim(),
                 Source = string.IsNullOrWhiteSpace(w.Source) ? null : w.Source.Trim(),
