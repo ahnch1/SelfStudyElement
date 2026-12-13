@@ -373,3 +373,6 @@ doc/UI/*.png
 doc/UI/*.webp
 # 배경 음악 원본 (1시간 · 큼) → tools/build_bgm.ps1 로 줄인 것만 assets/bgm 에 넣음
 doc/BGM/*.mp3
+
+# 배포용 APK 등 (빌드 결과, 저장소에 넣지 않음)
+dist/

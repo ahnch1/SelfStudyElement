@@ -23,7 +23,10 @@
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
   - exe 옆 setting\words.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
 - SelfStudy.Android (net10.0-android, .NET for Android, 솔루션 SelfStudy.Android.sln): Core 를 그대로 쓰고 화면만 안드로이드 뷰로
-  - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림), AppData(Assets 의 words.json · hanja.json, 기록 FilesDir/records/study.json), AppTheme(assets/ui/theme.json), MainActivity(시작 화면: 과목 카드)
+  - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림). Windows Gui 와 같은 화면 · 같은 이름으로 옮김 (Home · Vocab · Hanja · Arithmetic · Hint · Today)
+  - MainActivity: 위 막대(처음 화면 · 오늘의 학습 · 설정 ▾ = 수학 연습 설정 · 오답 노트 · 배경 음악 · 정보) + Page 바꿔 끼우기, 뒤로 가기 = Page.OnBack → 처음 화면, 가로 고정
+  - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets 의 words.json · hanja.json, 기록 FilesDir/records/study.json)
+  - Hint/BeadLayout 은 Windows 와 같은 코드 (System.Drawing.PointF), BeadCanvas 는 구슬 단위 → px 로 바꿔 그림
   - setting/*.json · assets/ui/theme.json → AndroidAsset, assets/ui/*.png → drawable-nodpi (Resource.Drawable.mascot_rabbit 등)
   - 버전: Directory.Build.props 의 Version → 표시 버전, AndroidVersionCode → 버전 코드 (올릴 때 함께)
   - Release 트리밍 partial + Core 는 루트로 보존 (System.Text.Json 리플렉션)
