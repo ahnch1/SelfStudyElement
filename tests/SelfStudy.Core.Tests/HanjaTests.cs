@@ -79,14 +79,14 @@ public class HanjaTests
     [Fact]
     public void BadJsonThrows() => Assert.Throws<HanjaDictionaryException>(() => HanjaDictionary.Parse("[{"));
 
-    // ── 배포하는 setting/hanja.json (tools/build_hanja.ps1 로 만든 것) ──
+    // ── 배포하는 reference/hanja.json (tools/build_hanja.ps1 로 만든 것) ──
 
     static HanjaDictionary LoadFile()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SelfStudy.sln"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        return HanjaDictionary.Load(Path.Combine(dir!.FullName, "setting", HanjaDictionary.FileName));
+        return HanjaDictionary.Load(Path.Combine(dir!.FullName, "reference", HanjaDictionary.FileName));
     }
 
     [Fact]

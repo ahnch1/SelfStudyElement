@@ -3,7 +3,7 @@ using SelfStudy.Core.Vocab;
 
 namespace SelfStudy.Core.Tests;
 
-/// <summary>배포하는 단어장 setting/kice_dict.json (tools/build_kice.py 로 KICE 읽기 검사지 부록에서 만든 것) 검사</summary>
+/// <summary>배포하는 단어장 reference/kice_dict.json (tools/build_kice.py 로 KICE 읽기 검사지 부록에서 만든 것) 검사</summary>
 public class WordsFileTests
 {
     static WordBook Load()
@@ -11,7 +11,7 @@ public class WordsFileTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SelfStudy.sln"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        return WordBook.Load(Path.Combine(dir!.FullName, "setting", WordBook.FileName));
+        return WordBook.Load(Path.Combine(dir!.FullName, "reference", WordBook.FileName));
     }
 
     /// <summary>학년별 개수 = 부록 학년 머리말 (1학년(416개) …), 6학년은 부록에 없음</summary>

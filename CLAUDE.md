@@ -22,18 +22,18 @@
   - Dictionary/: 사전 모드 (시작 화면 사전 카드). DictionaryTabs(맨 위 탭: 한자 사전 · 구구단 · 국어 사전, 마지막 사전 기억), TimesTablePage · TimesTableView(2~9단 · 곱셈표), KoreanDictPage(단어장 검색 + WordCardView)
   - Home/SubjectCard: 마스코트 과목 카드 (국어 단어장 · 수학 연습 · 한자 공부 · 사전)
 - SelfStudy.Windows (WinExe, selfstudy.exe): Program, Shell/MainForm(메뉴: 파일 · 오늘의 학습(Ctrl+T, 최상위) · 설정(수학 연습 설정 · 오답 노트) · 도움말, 화면 전환, 설정 바뀌면 StudyPage.OnSettingsChanged), AboutForm(도움말 › 정보, F1), AppIcon(app.ico = doc/Data/smiling_study_book_01.ico, 리소스), AppPaths
-  - exe 옆 setting\kice_dict.json (솔루션 루트 setting 복사, 단어장), setting\hanja.json (한자 사전), records\study.json (학습 기록), logs\error.log
+  - exe 옆 폴더 구성 (AppPaths): reference\ = 참고 자료 (솔루션 루트 reference 복사: kice_dict.json 단어장 · hanja.json 한자 사전, 읽기 전용), log\ = 기록 (실행 중 생성: study.json 학습 진행 · 오답 노트, error.log). 예전 records\study.json 이 있고 log\study.json 이 없으면 시작할 때 log 로 복사(RecordStore.MigrateLegacy)
 - SelfStudy.Android (net10.0-android, .NET for Android, 솔루션 SelfStudy.Android.sln): Core 를 그대로 쓰고 화면만 안드로이드 뷰로
   - 이름공간 SelfStudy.Droid (SelfStudy.Android 로 하면 Android.* 를 가림). Windows Gui 와 같은 화면 · 같은 이름으로 옮김 (Home · Vocab · Hanja · Arithmetic · Hint · Today · Dictionary)
   - MainActivity: 위 막대(처음 화면 · 오늘의 학습 · 설정 ▾ = 수학 연습 설정 · 오답 노트 · 배경 음악 · 정보) + Page 바꿔 끼우기, 뒤로 가기 = Page.OnBack → 처음 화면, 가로 고정
-  - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets 의 kice_dict.json · hanja.json, 기록 FilesDir/records/study.json)
+  - Common/: Ui(크기 = Windows 1200×800 기준 숫자 × 기기 배율 Ui.S, 글자 = Windows 포인트 Ui.Pt), AppTheme(theme.json), RoundButton · ThemeViews(PillLabel · SpeechBubble · FooterBanner · DecorDrawable) · TableView(표) · Dialogs(창 · 묻기) · BgmPlayer(MediaPlayer) · AppData(Assets/reference/ 의 kice_dict.json · hanja.json, 기록 FilesDir/log/study.json — Windows 의 reference · log 와 같은 구성, 예전 FilesDir/records 는 log 로 복사)
   - Hint/BeadLayout 은 Windows 와 같은 코드 (System.Drawing.PointF), BeadCanvas 는 구슬 단위 → px 로 바꿔 그림
-  - setting/*.json · assets/ui/theme.json → AndroidAsset, assets/ui/*.png → drawable-nodpi (Resource.Drawable.mascot_rabbit 등)
+  - reference/*.json → AndroidAsset (Assets/reference/), assets/ui/theme.json → AndroidAsset, assets/ui/*.png → drawable-nodpi (Resource.Drawable.mascot_rabbit 등)
   - 버전: Directory.Build.props 의 Version → 표시 버전, AndroidVersionCode → 버전 코드 (올릴 때 함께)
   - Release 트리밍 partial + Core 는 루트로 보존 (System.Text.Json 리플렉션)
 - tests/SelfStudy.Core.Tests: xUnit
 
-## 단어장 (setting/kice_dict.json)
+## 단어장 (reference/kice_dict.json)
 
 - KICE 읽기 검사지 (doc/Data/KICE Reading Inventory.pdf) 부록 '초등학교 기초 어휘' (PDF 163~263쪽): 1학년 416 · 2학년 329 · 3학년 239 · 4학년 88 · 5학년 8 = 1080개 (6학년은 없음). 항목 = 낱말 · 품사 pos · 학년 · 학년 안 번호 no · 뜻풀이 senses
 - tools/build_kice.py 로 만듦 (직접 고치지 말고 tools/kice_fixes.json 에 고친 것을 적고 다시 생성). PDF 는 스캔본 → Windows 내장 OCR (tools/ocr_pdf.ps1 · ocr_images.ps1, 설치할 것 없음), 중간 결과 doc/Data/kice_ocr (저장소에 넣지 않음, 지우면 다시 OCR)
@@ -43,7 +43,7 @@
   - 품사가 낱말과 안 맞는 곳(정확하다 「명사」 등)은 책에 그렇게 인쇄된 것 → 그대로 둠
 - 이전 단어장(words.json · build_words.py · word_details.json, 교재 색인)은 폐기
 
-## 한자 사전 (setting/hanja.json)
+## 한자 사전 (reference/hanja.json)
 
 - tools/build_hanja.ps1 로 doc/Data/배정한자 전체 대표훈음 부수 음표 명기본(xls).xls 의 '배정한자' 탭에서 만듦 (Excel COM 필요, 직접 고치지 말고 다시 생성)
   - powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1 (스크립트는 UTF-8 BOM 유지: PS 5.1 이 BOM 없으면 CP949 로 읽음)

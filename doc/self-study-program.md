@@ -295,7 +295,7 @@ self-study/
 
 ## 9. 안드로이드 빌드
 
-화면만 안드로이드로 새로 만들고, 로직(SelfStudy.Core)과 데이터(setting/kice_dict.json · hanja.json, assets/ui 테마 · 그림)는 Windows 판과 같은 것을 씁니다.
+화면만 안드로이드로 새로 만들고, 로직(SelfStudy.Core)과 데이터(reference/kice_dict.json · hanja.json, assets/ui 테마 · 그림)는 Windows 판과 같은 것을 씁니다.
 
 ### 9.1 준비물 (한 번만)
 - .NET SDK 10 + 안드로이드 워크로드: `dotnet workload install android`
@@ -325,4 +325,4 @@ self-study/
   수학 연습(설정 · 달력에서 세트 고르기 · 덮어쓰기 · 가로식/세로식 · 키패드 · 이전/다음 · 구슬 힌트 · 결과), 오늘의 학습, 오답 노트, 배경 음악
 - 화면은 가로 고정. 크기는 Windows 창(1200 × 800) 기준으로 기기 화면에 맞춰 늘이거나 줄임
 - Windows 메뉴 대신 위 막대: 처음 화면 · 오늘의 학습 · 설정 ▾ (수학 연습 설정 · 오답 노트 · 배경 음악 · 정보). 기기의 뒤로 가기 = 처음 화면 (문제 풀이 중에는 그만할지 물음)
-- 학습 기록은 앱 전용 폴더(FilesDir/records/study.json)에 저장 (Windows 판과 따로)
+- 학습 기록은 앱 전용 폴더(FilesDir/log/study.json)에 저장 (Windows 판과 따로)

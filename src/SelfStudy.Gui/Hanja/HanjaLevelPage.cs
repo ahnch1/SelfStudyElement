@@ -94,7 +94,7 @@ public sealed class HanjaLevelPage : StudyPage
     void ShowSelected()
     {
         var e = grid.Selected;
-        string empty = Services.HanjaError ?? "한자 사전에 한자가 없어요.\nsetting\\hanja.json 을 넣어 주세요.";
+        string empty = Services.HanjaError ?? "한자 사전에 한자가 없어요.\nreference\\hanja.json 을 넣어 주세요.";
         card.ShowEntry(e, e is null ? null : Services.Hanja.RadicalReading(e), empty);
         int count = levelBox.SelectedIndex >= 0 ? Services.Hanja.OfExam(levels[levelBox.SelectedIndex]).Count : 0;
         position.Text = e is null ? "" : $"{grid.SelectedIndex + 1} / {count}";

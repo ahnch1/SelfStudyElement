@@ -33,6 +33,6 @@
     <ProjectReference Include="..\SelfStudy.Gui\SelfStudy.Gui.csproj" />
   </ItemGroup>
 
-  <!-- setting 폴더를 exe 옆으로 복사 -->
+  <!-- reference 폴더를 exe 옆으로 복사 -->
   <Import Project="$(SsRoot)build\AppFiles.targets" />
 </Project>

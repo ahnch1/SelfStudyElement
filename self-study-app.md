@@ -80,8 +80,8 @@
 
 | 파일 | 내용 | 만드는 방법 |
 |---|---|---|
-| `setting/kice_dict.json` | 국어 단어장 = KICE 읽기 검사지 부록 '초등학교 기초 어휘' 1,080개 (1학년 416 · 2학년 329 · 3학년 239 · 4학년 88 · 5학년 8, **6학년은 PDF에 없음**). 항목: `word · pos · grade · no · senses` | `python tools/build_kice.py` |
-| `setting/hanja.json` | 한자 사전 5,978자 (배정한자 엑셀) | `powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1` (Excel 필요) |
+| `reference/kice_dict.json` | 국어 단어장 = KICE 읽기 검사지 부록 '초등학교 기초 어휘' 1,080개 (1학년 416 · 2학년 329 · 3학년 239 · 4학년 88 · 5학년 8, **6학년은 PDF에 없음**). 항목: `word · pos · grade · no · senses` | `python tools/build_kice.py` |
+| `reference/hanja.json` | 한자 사전 5,978자 (배정한자 엑셀) | `powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1` (Excel 필요) |
 | `assets/ui/*` | 테마 그림 · theme.json · 안드로이드 아이콘 | `tools/build_assets.ps1` (원본: doc/UI) |
 | `assets/bgm/*.mp3` | 배경 음악 (64kbps 모노, 각 약 27MB) | `tools/build_bgm.ps1` (원본: doc/BGM) |
 
@@ -102,11 +102,11 @@
 
 ## 5. 실행 파일 옆 폴더
 
-- `setting\kice_dict.json`, `setting\hanja.json`
-- `records\study.json`: 학습 기록. 임시 파일에 쓴 뒤 바꿔치기해서 저장합니다.
-- `logs\error.log`
+- `reference\kice_dict.json`, `reference\hanja.json`: 참고 자료 (사전, 읽기 전용)
+- `log\study.json`: 학습 진행 · 오답 노트 기록 (예전 `records\study.json` 은 처음 실행할 때 log 로 복사). 임시 파일에 쓴 뒤 바꿔치기해서 저장합니다.
+- `log\error.log`
 - `bgm\`
-- 안드로이드는 데이터를 Assets 에서 읽고, 기록은 `FilesDir/records/study.json` 에 저장합니다.
+- 안드로이드는 참고 자료를 Assets/reference 에서 읽고, 기록은 `FilesDir/log/study.json` 에 저장합니다.
 
 ## 6. 커밋 기록
 

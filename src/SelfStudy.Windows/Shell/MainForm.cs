@@ -38,7 +38,8 @@ public sealed class MainForm : Form, INavigator
         var file = new ToolStripMenuItem("파일(&F)");
         file.DropDownItems.Add(new ToolStripMenuItem("처음 화면(&H)", null, (_, _) => GoHome()) { ShortcutKeys = Keys.Control | Keys.H });
         file.DropDownItems.Add(new ToolStripMenuItem("단어장 · 한자 사전 다시 읽기(&R)", null, (_, _) => ReloadWords()));
-        file.DropDownItems.Add(new ToolStripMenuItem("설정 파일 폴더 열기(&O)", null, (_, _) => OpenFolder(AppPaths.SettingDir)));
+        file.DropDownItems.Add(new ToolStripMenuItem("참고 자료(reference) 폴더 열기(&O)", null, (_, _) => OpenFolder(AppPaths.ReferenceDir)));
+        file.DropDownItems.Add(new ToolStripMenuItem("기록(log) 폴더 열기(&L)", null, (_, _) => OpenFolder(AppPaths.LogDir)));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("끝내기(&X)", null, (_, _) => Close()));
 

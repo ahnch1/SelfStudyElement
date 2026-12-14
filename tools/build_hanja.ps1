@@ -1,5 +1,5 @@
 ﻿<#
-  한자 사전(setting/hanja.json) 만들기: doc/Data 의 배정한자 엑셀(xls)에서 '배정한자' 탭을 읽음.
+  한자 사전(reference/hanja.json) 만들기: doc/Data 의 배정한자 엑셀(xls)에서 '배정한자' 탭을 읽음.
 
   준비: Microsoft Excel 설치 (COM 으로 xls 를 읽음)
   사용: powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1 [xls 경로]
@@ -14,7 +14,7 @@ param([string]$Xls = (Join-Path $PSScriptRoot '..\doc\Data\배정한자 전체 �
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$out = Join-Path $root 'setting\hanja.json'
+$out = Join-Path $root 'reference\hanja.json'
 $Xls = (Resolve-Path $Xls).Path
 
 function Esc([string]$s) { $s.Trim().Replace('\', '\\').Replace('"', '\"') }

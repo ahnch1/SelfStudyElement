@@ -1,5 +1,5 @@
 """
-KICE 어휘 사전(setting/kice_dict.json) 만들기: doc/Data/KICE Reading Inventory.pdf 의 부록
+KICE 어휘 사전(reference/kice_dict.json) 만들기: doc/Data/KICE Reading Inventory.pdf 의 부록
 '학년별 어휘' 표 (PDF 163~263쪽: 번호 · 어휘 · 품사 · 뜻풀이, 1학년 416 · 2학년 329 · 3학년 239 · 4학년 88 · 5학년 8개).
 
 PDF 는 글자 레이어가 없는 스캔본 → Windows 내장 기능으로 읽음 (설치할 것 없음)
@@ -10,7 +10,7 @@ PDF 는 글자 레이어가 없는 스캔본 → Windows 내장 기능으로 읽
   5. tools/kice_fixes.json: 그림을 보고 고친 어휘 · 품사 · 뜻 ("쪽-줄": {...}, 어휘는 1080개 모두 그림과 대조함), 뜻 줄 ("lines": {"쪽-줄_줄번호": 글})
 
 사용: python tools/build_kice.py           (OCR 은 doc/Data/kice_ocr 에 저장해 두고 다시 쓰지 않음, 새로 하려면 그 폴더를 지움)
-결과: setting/kice_dict.json, 확인할 것: doc/Data/kice_ocr/review.txt
+결과: reference/kice_dict.json, 확인할 것: doc/Data/kice_ocr/review.txt
 """
 import json
 import os
@@ -25,7 +25,7 @@ import kice_lines
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PDF = os.path.join(ROOT, "doc", "Data", "KICE Reading Inventory.pdf")
 CACHE = os.path.join(ROOT, "doc", "Data", "kice_ocr")
-OUT = os.path.join(ROOT, "setting", "kice_dict.json")
+OUT = os.path.join(ROOT, "reference", "kice_dict.json")
 FIXES = os.path.join(ROOT, "tools", "kice_fixes.json")
 FIRST, LAST = 163, 263
 WIDTH = 2400  # 쪽 그림 너비 (칸 위치는 이 너비 기준)

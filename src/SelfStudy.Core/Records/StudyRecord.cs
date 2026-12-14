@@ -20,7 +20,7 @@ public sealed record MathSessionLog(DateTime When, string Options, int Total, in
 /// <summary>단어 퀴즈 한 판의 기록</summary>
 public sealed record QuizLog(DateTime When, int Total, int FirstTry);
 
-/// <summary>학습 기록 전체 (exe 옆 records\study.json)</summary>
+/// <summary>학습 기록 전체 (exe 옆 log\study.json)</summary>
 public sealed class StudyRecord
 {
     /// <summary>오래된 기록부터 지워 이 개수만 남김</summary>

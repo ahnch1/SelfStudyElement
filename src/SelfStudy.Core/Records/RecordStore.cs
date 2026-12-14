@@ -21,6 +21,18 @@ public sealed class RecordStore
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    /// <summary>예전 위치(records\study.json)의 기록을 새 위치(log\study.json)로 옮겨 옴 — 새 기록이 없고 예전 기록이 있을 때만, 예전 파일은 그대로 둠</summary>
+    public static void MigrateLegacy(string legacyPath, string path)
+    {
+        try
+        {
+            if (File.Exists(path) || !File.Exists(legacyPath)) return;
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
+            File.Copy(legacyPath, path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
     public string Path { get; }
     public StudyRecord Data { get; private set; }
 

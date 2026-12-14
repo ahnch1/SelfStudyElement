@@ -7,7 +7,7 @@ namespace SelfStudy.Droid;
 
 /// <summary>
 /// 화면들이 함께 쓰는 데이터 (Windows 의 AppServices 와 같은 역할): 단어장 · 한자 사전은 앱 Assets 에서,
-/// 학습 기록은 앱 전용 폴더 (FilesDir/records/study.json). 읽기는 모두 SelfStudy.Core 로
+/// 참고 자료는 Assets/reference/, 학습 기록 · 오답 노트는 앱 전용 폴더 FilesDir/log/study.json (Windows 의 reference\ · log\ 와 같은 구성). 읽기는 모두 SelfStudy.Core 로
 /// </summary>
 public sealed class AppData
 {
@@ -20,7 +20,9 @@ public sealed class AppData
         Words = Load(context, WordBook.FileName, WordBook.Parse, WordBook.Empty, out var wordsError);
         Hanja = Load(context, HanjaDictionary.FileName, HanjaDictionary.Parse, HanjaDictionary.Empty, out var hanjaError);
         Error = wordsError ?? hanjaError;
-        Records = new RecordStore(Path.Combine(context.FilesDir!.AbsolutePath, "records", RecordStore.FileName));
+        var files = context.FilesDir!.AbsolutePath;
+        RecordStore.MigrateLegacy(Path.Combine(files, "records", RecordStore.FileName), Path.Combine(files, "log", RecordStore.FileName));
+        Records = new RecordStore(Path.Combine(files, "log", RecordStore.FileName));
     }
 
     public WordBook Words { get; }
@@ -35,7 +37,7 @@ public sealed class AppData
     {
         try
         {
-            using var stream = context.Assets!.Open(file);
+            using var stream = context.Assets!.Open($"reference/{file}");
             using var reader = new StreamReader(stream);
             error = null;
             return parse(reader.ReadToEnd());
