@@ -99,7 +99,7 @@ public sealed class HanjaPage(MainActivity host) : Page(host)
         var e = adapter.Selected;
         string empty = Data.Error ?? (Data.Hanja.Entries.Count == 0 ? "한자 사전에 한자가 없어요."
             : $"'{search.Text?.Trim()}' 에 맞는 한자가 없어요.\n다른 글자로 찾아볼까요?");
-        card.ShowEntry(e, e is null ? null : Data.Hanja.RadicalReading(e), empty);
+        card.ShowEntry(e, e is null ? null : Data.Hanja.RadicalReading(e), empty, e is null ? null : Data.Hanja.Examples.Of(e.Char));
     }
 
     void HideKeyboard()

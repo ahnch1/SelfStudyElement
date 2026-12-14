@@ -99,7 +99,7 @@ public sealed class HanjaPage : StudyPage
         string empty = Services.HanjaError
             ?? (Services.Hanja.Entries.Count == 0 ? "한자 사전에 한자가 없어요.\nreference\\hanja.json 을 넣어 주세요."
             : $"'{search.Text.Trim()}' 에 맞는 한자가 없어요.\n다른 글자로 찾아볼까요?");
-        card.ShowEntry(e, e is null ? null : Services.Hanja.RadicalReading(e), empty);
+        card.ShowEntry(e, e is null ? null : Services.Hanja.RadicalReading(e), empty, e is null ? null : Services.Hanja.Examples.Of(e.Char));
     }
 
     void OnSearchKey(object? sender, KeyEventArgs e)

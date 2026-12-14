@@ -3,11 +3,12 @@ using SelfStudy.Gui.Common;
 
 namespace SelfStudy.Gui.Hanja;
 
-/// <summary>한자 카드: 한자(아주 크게) · 대표훈음 · 급수 · 부수 · 부수 밖 획수 · 총 획수 · 음표</summary>
+/// <summary>한자 카드: 한자(아주 크게) · 대표훈음 · 급수 · 부수 · 획수 (총 · 부수 밖) · 음표 · 낱말 예</summary>
 public sealed class HanjaCardView : Control
 {
     HanjaEntry? entry;
     string? radicalReading;
+    IReadOnlyList<HanjaExample> examples = [];
     string emptyText = "";
 
     public HanjaCardView()
@@ -17,10 +18,12 @@ public sealed class HanjaCardView : Control
     }
 
     /// <param name="radical">부수의 훈음 (사전에 있으면)</param>
-    public void ShowEntry(HanjaEntry? e, string? radical, string emptyMessage = "")
+    /// <param name="words">그 한자가 쓰인 낱말 예 (교실(敎室) …), 한 줄에 하나씩 세 개까지</param>
+    public void ShowEntry(HanjaEntry? e, string? radical, string emptyMessage = "", IReadOnlyList<HanjaExample>? words = null)
     {
         entry = e;
         radicalReading = radical;
+        examples = words ?? [];
         emptyText = emptyMessage;
         Invalidate();
     }
@@ -81,18 +84,20 @@ public sealed class HanjaCardView : Control
 
         // 정보 표
         string radical = radicalReading is null ? entry.Radical : $"{entry.Radical}   ({radicalReading})";
-        var rows = new (string Label, string Value)[]
+        var rows = new List<(string Label, string Value)>
         {
             ("대표음", entry.Sound),
             ("부수", radical),
-            ("부수 밖 획수", $"{entry.Strokes}획"),
-            ("총 획수", $"{entry.TotalStrokes}획"),
+            ("획수", $"총 {entry.TotalStrokes}획 (부수 밖 {entry.Strokes}획)"),
             ("음표", entry.LongText),
         };
+        for (int i = 0; i < Math.Min(3, examples.Count); i++) // 낱말 예: 한 줄에 하나씩, 세 개까지
+            rows.Add((i == 0 ? "낱말 예" : "", examples[i].Text));
         using var labelFont = Theme.PixelFont(unit * 0.040f, bold: true);
         using var valueFont = Theme.PixelFont(unit * 0.044f);
         using var radicalFont = Theme.PixelFont(unit * 0.044f, family: Theme.HanjaFontName);
-        int rowH = (int)Math.Min(valueFont.Height * 1.55f, (card.Bottom - y - Ui.S(8)) / rows.Length);
+        while (rows.Count > 4 &&(card.Bottom - y - Ui.S(8)) / rows.Count < valueFont.Height * 1.2f) rows.RemoveAt(rows.Count - 1); // 좁으면 낱말 예부터 뺌
+        int rowH = (int)Math.Min(valueFont.Height * 1.55f, (card.Bottom - y - Ui.S(8)) / rows.Count);
         if (rowH < valueFont.Height) return;
         int tableW = (int)Math.Min(card.Width * 0.84f, unit * 0.95f);
         int tx = (int)(card.X + (card.Width - tableW) / 2f), labelW = (int)(tableW * 0.36f);

@@ -100,7 +100,7 @@ public class MainActivity : Activity, INavigator
     void ShowAbout()
     {
         string version = PackageManager?.GetPackageInfo(PackageName!, 0)?.VersionName ?? "";
-        Dialogs.Alert(this, "SelfStudy 정보", $"SelfStudy v{version}\n초등 1~2학년 자습 프로그램\n국어 단어장 · 수학 연습 · 한자 사전");
+        Dialogs.Alert(this, "SelfStudy 정보", $"SelfStudy v{version}\n초등 1~2학년 자습 프로그램\n국어 단어장 · 수학 연습 · 한자 사전\n\n{SelfStudy.Core.Hanja.HanjaExamples.Credit}");
     }
 
     public void Show(Page page)

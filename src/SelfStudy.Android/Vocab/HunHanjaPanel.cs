@@ -5,7 +5,7 @@ using SelfStudy.Core.Vocab;
 namespace SelfStudy.Droid;
 
 /// <summary>
-/// 단어 카드 오른쪽 칸 (Windows HunHanjaPanel): 낱말과 뜻이 같은 한자 한 글자씩 — 한자 · 뜻(훈) · 음 · 급수.
+/// 단어 카드 오른쪽 칸 (Windows HunHanjaPanel): 낱말과 뜻이 같은 한자 한 글자씩 — 한자 · 뜻(훈) · 음 · 급수 · 낱말 예 두 개.
 /// 여러 개면 아래 ◀ ▶ 로 넘김 (끝에서 처음으로). 없으면 "없어요" 문구
 /// </summary>
 sealed class HunHanjaPanel
@@ -65,7 +65,7 @@ sealed class HunHanjaPanel
         float arrowD = Math.Min(h * 0.085f, r.Width() * 0.24f);
         float arrowsH = arrowD + Ui.S(14); // 화살표가 없어도 자리는 둠 → 한자 자리가 같음
 
-        using var charPaint = Ui.WrapPaint(AppTheme.HanjaColor, Math.Min(h * 0.2f, r.Width() * 0.56f), face: AppTheme.Hanja());
+        using var charPaint = Ui.WrapPaint(AppTheme.HanjaColor, Math.Min(h * 0.17f, r.Width() * 0.5f), face: AppTheme.Hanja());
         using var hunPaint = Ui.WrapPaint(AppTheme.Text, h * 0.05f, bold: true);
         using var soundPaint = Ui.WrapPaint(AppTheme.HanjaColor, h * 0.05f, bold: true);
         using var smallPaint = Ui.WrapPaint(AppTheme.SubText, h * 0.038f);
@@ -75,15 +75,27 @@ sealed class HunHanjaPanel
         using var soundL = Ui.Layout("음: " + item.Sound, soundPaint, w);
         using var levelL = Ui.Layout(level, smallPaint, w);
         float oneLine = hunPaint.FontSpacing;
+        using var wordPaint = Ui.TextPaint(AppTheme.Blue, h * 0.036f);
+        var words = hanja.Examples.Of(item.Char).Take(2).Select(ex => ex.Text).ToList(); // 낱말 예 (교실(敎室))
+        float wordsH = wordPaint.FontSpacing * 2 + Ui.S(6); // 두 줄 자리는 언제나 둠 → 한자 자리가 같음
+        float levelH = smallPaint.FontSpacing + Ui.S(4);
         float room = r.Bottom - arrowsH - Ui.S(8) - y;
         // 가운데로 (뜻이 한 줄일 때 기준 → 글자마다 한자 자리가 같음)
-        y += Math.Max(0, (room - (charL.Height + oneLine + soundL.Height + levelL.Height + Ui.S(10))) / 2f);
+        y += Math.Max(0, (room - (charL.Height + oneLine + soundL.Height + levelH + wordsH + Ui.S(10))) / 2f);
 
         float x = r.Left + pad;
         DrawAt(g, charL, x, y); y += charL.Height;
         DrawAt(g, hunL, x, y); y += hunL.Height + Ui.S(6);
         DrawAt(g, soundL, x, y); y += soundL.Height + Ui.S(4);
         if (level.Length > 0) DrawAt(g, levelL, x, y);
+        y += levelH + Ui.S(6);
+        foreach (string text in words)
+        {
+            string fit = text;
+            while (fit.Length > 1 && wordPaint.MeasureText(fit) > w) fit = fit[..^2] + "…"; // 넘치면 줄임
+            Ui.DrawCentered(g, fit, wordPaint, new RectF(r.Left, y, r.Right, y + wordPaint.FontSpacing));
+            y += wordPaint.FontSpacing;
+        }
 
         if (items.Length > 1)
         {

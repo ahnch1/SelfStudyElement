@@ -20,6 +20,8 @@ public sealed class AppData
         Words = Load(context, WordBook.FileName, WordBook.Parse, WordBook.Empty, out var wordsError);
         Hanja = Load(context, HanjaDictionary.FileName, HanjaDictionary.Parse, HanjaDictionary.Empty, out var hanjaError);
         Error = wordsError ?? hanjaError;
+        if (hanjaError is null)
+            Hanja.Examples = Load(context, HanjaExamples.FileName, HanjaExamples.Parse, HanjaExamples.Empty, out _); // 낱말 예 (없어도 됨)
         var files = context.FilesDir!.AbsolutePath;
         RecordStore.MigrateLegacy(Path.Combine(files, "records", RecordStore.FileName), Path.Combine(files, "log", RecordStore.FileName));
         Records = new RecordStore(Path.Combine(files, "log", RecordStore.FileName));

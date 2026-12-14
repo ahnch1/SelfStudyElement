@@ -36,7 +36,12 @@ public sealed class AppServices(string wordsPath, string hanjaPath, RecordStore 
     /// <summary>한자 사전 파일을 (다시) 읽음</summary>
     public void LoadHanja()
     {
-        try { Hanja = HanjaDictionary.Load(HanjaPath); HanjaError = null; }
+        try
+        {
+            Hanja = HanjaDictionary.Load(HanjaPath);
+            Hanja.Examples = HanjaExamples.LoadOrEmpty(Path.Combine(Path.GetDirectoryName(HanjaPath) ?? "", HanjaExamples.FileName));
+            HanjaError = null;
+        }
         catch (Exception ex) when (ex is HanjaDictionaryException or IOException or UnauthorizedAccessException)
         {
             Hanja = HanjaDictionary.Empty;

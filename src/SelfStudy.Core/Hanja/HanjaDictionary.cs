@@ -60,6 +60,9 @@ public sealed class HanjaDictionary
 
     public HanjaEntry? Find(string hanja) => byChar.GetValueOrDefault(hanja);
 
+    /// <summary>한자가 쓰인 낱말 예 (hanja_words.json, 읽은 쪽에서 넣음). 없으면 빈 예시</summary>
+    public HanjaExamples Examples { get; set; } = HanjaExamples.Empty;
+
     /// <summary>부수의 훈음 (부수 글자가 사전에 있으면, 예: 宀 → "집 면")</summary>
     public string? RadicalReading(HanjaEntry e) => Find(e.Radical)?.Reading;
 

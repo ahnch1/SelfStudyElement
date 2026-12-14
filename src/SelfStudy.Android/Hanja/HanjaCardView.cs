@@ -5,18 +5,21 @@ using Color = Android.Graphics.Color;
 
 namespace SelfStudy.Droid;
 
-/// <summary>한자 카드 (Windows HanjaCardView): 한자(아주 크게) · 대표훈음 · 급수 · 부수 · 부수 밖 획수 · 총 획수 · 음표</summary>
+/// <summary>한자 카드 (Windows HanjaCardView): 한자(아주 크게) · 대표훈음 · 급수 · 부수 · 획수 (총 · 부수 밖) · 음표 · 낱말 예</summary>
 public sealed class HanjaCardView(Context c) : PaintedView(c)
 {
     HanjaEntry? entry;
     string? radicalReading;
+    IReadOnlyList<HanjaExample> examples = [];
     string emptyText = "";
 
     /// <param name="radical">부수의 훈음 (사전에 있으면)</param>
-    public void ShowEntry(HanjaEntry? e, string? radical, string emptyMessage = "")
+    /// <param name="words">그 한자가 쓰인 낱말 예 (교실(敎室) …), 한 줄에 하나씩 세 개까지</param>
+    public void ShowEntry(HanjaEntry? e, string? radical, string emptyMessage = "", IReadOnlyList<HanjaExample>? words = null)
     {
         entry = e;
         radicalReading = radical;
+        examples = words ?? [];
         emptyText = emptyMessage;
         Invalidate();
     }
@@ -65,26 +68,31 @@ public sealed class HanjaCardView(Context c) : PaintedView(c)
         }
 
         string radical = radicalReading is null ? entry.Radical : $"{entry.Radical}   ({radicalReading})";
-        var rows = new (string Label, string Value)[]
+        var rows = new List<(string Label, string Value)>
         {
             ("대표음", entry.Sound),
             ("부수", radical),
-            ("부수 밖 획수", $"{entry.Strokes}획"),
-            ("총 획수", $"{entry.TotalStrokes}획"),
+            ("획수", $"총 {entry.TotalStrokes}획 (부수 밖 {entry.Strokes}획)"),
             ("음표", entry.LongText),
         };
+        for (int i = 0; i < Math.Min(3, examples.Count); i++) // 낱말 예: 한 줄에 하나씩, 세 개까지
+            rows.Add((i == 0 ? "낱말 예" : "", examples[i].Text));
         using var label = Ui.TextPaint(AppTheme.SubText, unit * 0.040f, bold: true);
         using var value = Ui.TextPaint(AppTheme.Text, unit * 0.044f);
         using var radicalPaint = Ui.TextPaint(AppTheme.Text, unit * 0.044f, face: AppTheme.Hanja());
         label.TextAlign = value.TextAlign = radicalPaint.TextAlign = Paint.Align.Left;
-        float rowH = Math.Min(value.FontSpacing * 1.45f, (card.Bottom - y - Ui.S(8)) / rows.Length);
+        while (rows.Count > 4 &&(card.Bottom - y - Ui.S(8)) / rows.Count < value.FontSpacing * 1.1f) rows.RemoveAt(rows.Count - 1); // 좁으면 낱말 예부터 뺌
+        float rowH = Math.Min(value.FontSpacing * 1.45f, (card.Bottom - y - Ui.S(8)) / rows.Count);
         if (rowH < value.FontSpacing * 0.9f) return;
         float tableW = Math.Min(card.Width() * 0.84f, unit * 0.95f), tx = card.CenterX() - tableW / 2, labelW = tableW * 0.36f;
         using var line = Ui.Stroke(AppTheme.Line, Math.Max(1, Ui.Sf(1)));
         foreach (var (name, text) in rows)
         {
             Ui.DrawCentered(g, name, label, new RectF(tx, y, tx + labelW, y + rowH));
-            Ui.DrawCentered(g, text, name == "부수" ? radicalPaint : value, new RectF(tx + labelW, y, tx + tableW, y + rowH));
+            var paint = name == "부수" ? radicalPaint : value;
+            string fit = text;
+            while (fit.Length > 1 && paint.MeasureText(fit) > tableW - labelW) fit = fit[..^2] + "…"; // 넘치면 줄임
+            Ui.DrawCentered(g, fit, paint, new RectF(tx + labelW, y, tx + tableW, y + rowH));
             y += rowH;
             g.DrawLine(tx, y, tx + tableW, y, line);
         }

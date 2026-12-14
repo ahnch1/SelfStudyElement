@@ -5,7 +5,7 @@ using SelfStudy.Gui.Common;
 namespace SelfStudy.Gui.Vocab;
 
 /// <summary>
-/// 단어 카드 오른쪽 칸: 낱말과 뜻이 같은 한자 (WordEntry.HunHanja) 한 글자씩 — 한자 · 뜻(훈) · 음 · 급수.
+/// 단어 카드 오른쪽 칸: 낱말과 뜻이 같은 한자 (WordEntry.HunHanja) 한 글자씩 — 한자 · 뜻(훈) · 음 · 급수 · 낱말 예 두 개.
 /// 여러 개면 아래 ◀ ▶ 로 넘김 (끝에서 처음으로). 없으면 "없어요" 문구
 /// </summary>
 sealed class HunHanjaPanel
@@ -61,7 +61,7 @@ sealed class HunHanjaPanel
         float arrowD = Math.Min(h * 0.085f, r.Width * 0.24f);
         float arrowsH = arrowD + Ui.S(14); // 화살표가 없어도 자리는 둠 → 한자 자리가 같음
 
-        using var charFont = Theme.PixelFont(Math.Min(h * 0.22f, r.Width * 0.62f), family: Theme.HanjaFontName);
+        using var charFont = Theme.PixelFont(Math.Min(h * 0.18f, r.Width * 0.55f), family: Theme.HanjaFontName);
         using var lineFont = Theme.PixelFont(h * 0.05f, bold: true);
         using var smallFont = Theme.PixelFont(h * 0.038f);
         var box = new Size(w, 0);
@@ -71,10 +71,13 @@ sealed class HunHanjaPanel
         int charH = TextRenderer.MeasureText(g, item.Char, charFont, box, Center).Height;
         int hunH = TextRenderer.MeasureText(g, hun, lineFont, box, Center).Height;
         int soundH = lineFont.Height;
-        int levelH = level.Length > 0 ? smallFont.Height + Ui.S(4) : 0;
+        int levelH = smallFont.Height + Ui.S(4);
+        var words = hanja.Examples.Of(item.Char).Take(2).Select(x => x.Text).ToList(); // 낱말 예 (교실(敎室))
+        using var wordFont = Theme.PixelFont(h * 0.036f);
+        int wordsH = wordFont.Height * 2 + Ui.S(6); // 두 줄 자리는 언제나 둠 → 한자 자리가 같음
         float room = r.Bottom - arrowsH - Ui.S(8) - y;
         // 가운데로 (뜻이 한 줄일 때 기준 → 글자마다 한자 자리가 같음)
-        y += Math.Max(0, (room - (charH + lineFont.Height + soundH + levelH + Ui.S(6))) / 2f);
+        y += Math.Max(0, (room - (charH + lineFont.Height + soundH + levelH + wordsH + Ui.S(6))) / 2f);
 
         TextRenderer.DrawText(g, item.Char, charFont, new Rectangle(x, (int)y, w, charH), Theme.HanjaColor, Center);
         y += charH;
@@ -84,6 +87,13 @@ sealed class HunHanjaPanel
         y += soundH + Ui.S(4);
         if (level.Length > 0)
             TextRenderer.DrawText(g, level, smallFont, new Rectangle(x, (int)y, w, smallFont.Height), Theme.SubText, Center);
+        y += levelH + Ui.S(6);
+        foreach (string text in words)
+        {
+            TextRenderer.DrawText(g, text, wordFont, new Rectangle(x, (int)y, w, wordFont.Height), Theme.Blue,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            y += wordFont.Height;
+        }
 
         if (items.Length > 1)
         {

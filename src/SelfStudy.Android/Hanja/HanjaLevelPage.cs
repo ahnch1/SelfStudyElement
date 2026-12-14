@@ -108,7 +108,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
     void ShowSelected()
     {
         var e = adapter.Selected;
-        card.ShowEntry(e, e is null ? null : Data.Hanja.RadicalReading(e), Data.Error ?? "한자 사전에 한자가 없어요.");
+        card.ShowEntry(e, e is null ? null : Data.Hanja.RadicalReading(e), Data.Error ?? "한자 사전에 한자가 없어요.", e is null ? null : Data.Hanja.Examples.Of(e.Char));
         position.Text = e is null ? "" : $"{adapter.SelectedIndex + 1} / {adapter.Count}";
     }
 }

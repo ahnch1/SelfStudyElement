@@ -44,11 +44,15 @@
 - 뜻이 같은 한자 hunHanja [{char, reading}]: tools/build_word_hanja.py (py tools/build_word_hanja.py, build_kice.py 가 끝에 부름). 훈이 낱말인 배정한자 (hanja.json 에 있는 것만), 동사 · 형용사는 관형형으로 맞춤 (가다 → 갈, 가깝다 → 가까울, 크다 → 큰, ㅂ · ㄷ · ㅅ · ㅎ 불규칙), 쉬운 급수 먼저. 소리만 같은 것(달다 ↔ 달 月)은 tools/word_hanja_fixes.json exclude 에 적어 뺌. 235개 낱말
 - 이전 단어장(words.json · build_words.py · word_details.json, 교재 색인)은 폐기
 
-## 한자 사전 (reference/hanja.json)
+## 한자 사전 (reference/hanja.json · hanja_words.json)
 
 - tools/build_hanja.ps1 로 doc/Data/배정한자 전체 대표훈음 부수 음표 명기본(xls).xls 의 '배정한자' 탭에서 만듦 (Excel COM 필요, 직접 고치지 말고 다시 생성)
   - powershell -ExecutionPolicy Bypass -File tools/build_hanja.ps1 (스크립트는 UTF-8 BOM 유지: PS 5.1 이 BOM 없으면 CP949 로 읽음)
 - 5978자. 급수별 읽기 범위 글자 수는 엑셀 일러두기 표와 같음 (특급Ⅱ만 표 4918, 데이터 4650 → 데이터 기준, 테스트가 검사)
+- 낱말 예 reference/hanja_words.json {"敎": [["교실","敎室"], …]} (Core HanjaExamples, HanjaDictionary.Examples 에 넣음, 없으면 빈 예시): py tools/build_hanja_words.py
+  - 원본 국립국어원 한국어기초사전 전체 내려받기 JSON → doc/Data/krdict/ (저장소에 넣지 않음). CC BY-SA 2.0 KR → 결과도 같은 라이선스, 도움말 › 정보에 출처 (HanjaExamples.Credit)
+  - 명사 · 원어가 모두 한자 · 글자 수 같음 · 그 자리를 그 음(두음 법칙 포함)으로 읽음, 쉬운 어휘 등급 → 두 글자 → 다른 글자 급수 쉬움 순, 한자마다 4개. 8급~5급은 모두 있음 (2731자)
+  - 보이는 곳: 한자 카드 표 '낱말 예' (두 개씩 한 줄, 좁으면 뺌), 단어 카드 한자 칸 (두 개)
 
 ## UI 테마 ('동물 친구들 튜터', doc/UI)
 
