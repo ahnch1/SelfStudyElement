@@ -5,7 +5,7 @@
 
   사용: powershell -ExecutionPolicy Bypass -File tools/build_assets.ps1
   크기: 마스코트 512px, 아이콘 128px (화면에서 마스코트 110~200dp · 아이콘 24~40dp, 안드로이드 xxhdpi 대비 여유)
-  사전 카드 그림: doc/UI/mascot_dic.png → assets/ui/mascot_dic.png
+  사전 카드 그림: doc/UI/mascot_dict.png (투명 바탕, 없으면 예전 mascot_dic.png) → assets/ui/mascot_dic.png
   안드로이드 앱 아이콘: doc/UI/Appicon.png (둥근 네모 그림, 바깥은 투명) →
     src/SelfStudy.Android/Resources/mipmap-*/appicon.png (예전 방식 48dp),
     appicon_foreground.png (적응형 108dp: 그림 둘레 투명 여백을 잘라 76% 크기로 가운데 → 동그란 아이콘에서도 별 · 글자가 보임) · appicon_background.png (그림 가장자리 색)
@@ -40,8 +40,8 @@ foreach ($f in Get-ChildItem $src -Filter '*.png.png') {
     Resize $f.FullName (Join-Path $dst $name) $size
     "$name ($size px)"
 }
-$dic = Join-Path $src 'mascot_dic.png'
-if (Test-Path $dic) { Resize $dic (Join-Path $dst 'mascot_dic.png') 512; 'mascot_dic.png (512 px)' }
+$dic = @('mascot_dict.png', 'mascot_dic.png') | ForEach-Object { Join-Path $src $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($dic) { Resize $dic (Join-Path $dst 'mascot_dic.png') 512; 'mascot_dic.png (512 px)' }
 
 # 안드로이드 앱 아이콘
 $appIcon = Join-Path $src 'Appicon.png'
