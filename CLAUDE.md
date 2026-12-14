@@ -8,14 +8,14 @@
   - Vocab/: WordDictionary(국어 사전: 가나다 순, 여러 학년에 있는 낱말은 하나만, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻풀이), WordEntry(낱말 · 품사 Pos · 뜻풀이 Senses · 학년 · 번호 No, Meaning = 첫 뜻, QuizMeaning = 낱말이 들어 있지 않은 첫 뜻 → 그런 뜻이나 한자가 있어야 퀴즈. 한자 · 훈음 · 발음 · 예문 · 교재는 파일에 있을 때만, HunHanja = 뜻이 같은 한자 (Char · Reading → Hun · Sound)), WordBook(kice_dict.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
   - Arithmetic/: TimesTable(구구단 줄 · 같은 수 더하기), MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
-  - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, OfExam = 그 급수에서 새로 배우는 한자만 (2급은 12 포함), 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
+  - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaQuiz(한 급수에서 10문제: 한자→훈음 · 훈음→한자 · 한자→소리, 보기 4개 서로 다름, 오답은 같은 급수 먼저 → 사전 전체, ReadingText = 첫 훈음에서 음표 · [ ] 뺌), HanjaDictionary(대표음 → 쉬운 급수 순, OfExam = 그 급수에서 새로 배우는 한자만 (2급은 12 포함), 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
   - Records/: StudyRecord(외운 낱말, 수학 · 퀴즈 기록, 마지막 수학 설정, 오늘의 학습 Tasks, 오답 노트 WrongNotes, RecordRound), RecordStore(JSON, 임시 파일 후 바꿔치기)
     - StudyTask: 오늘의 학습 하나 = 세트 (수학 · 오답 노트 풀기). 같은 세트 = 같은 종류 · 같은 설정 (IsSameSet), 설정을 바꾸면 따로 기록, 덮어쓰기(OverwriteTask) = 같은 기록을 새 문제로 처음부터 (MathLogs · 오답 노트는 남김). Pending = 다음 판 문제, 판마다 Rounds 에 기록, 한 번에 맞히지 못한 문제를 모두 맞힐 때까지 반복 → 완료. 점수 = 첫 판 한 번에 맞힌 비율
     - WrongNote: 한 학습에서 같은 문제를 2판(RepeatThreshold) 이상 한 번에 못 맞히면 오답 노트에. 오답 노트 풀기에서 한 번에 맞히면 익힘(Mastered), 다시 계속 틀리면 연습 중
   - Text/Korean: 은/는, 우리말 수 세기, 초성(Initials) / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView 낱말 = 위 고정 자리 · 한 줄 맞춤, 오른쪽 HunHanjaPanel = 뜻이 같은 한자 ◀ ▶ 한 글자씩 · VocabQuizPage), Hanja/(HanjaLevelPage 한자 공부 = 급수 단위 칸 목록(HanjaGridView) + 카드 · 마지막 급수 기억(StudyRecord.LastHanjaLevel), HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView 낱말 = 위 고정 자리 · 한 줄 맞춤, 오른쪽 HunHanjaPanel = 뜻이 같은 한자 ◀ ▶ 한 글자씩 · VocabQuizPage), Hanja/(HanjaLevelPage 한자 공부 = 급수 단위 칸 목록(HanjaGridView) + 카드 · 마지막 급수 기억(StudyRecord.LastHanjaLevel), HanjaQuizPage 그 급수 퀴즈 (퀴즈 풀기 버튼), HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
   - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴 · ButtonStyle · SubjectStyle, 한자 글꼴은 Noto Serif KR → 바탕), ThemeSpec(theme.json 읽기) · Assets(임베디드 그림)
   - Common/RoundButton(둥근 입체 버튼, Ui.Button 이 모두 이걸 만듦, 바탕색 → Theme.StyleFor: 회색 = 베이지 돌아가기), ThemeControls(PaintedControl 투명 바탕 · ImageBox · PillLabel 알약 배지 · SpeechBubble 말풍선 · FooterBanner 아래 띠), StudyPage.Decorated(바탕 발자국 · 별 무늬)
@@ -92,7 +92,7 @@
 - 1~5단계 완료: 단어 카드(한자 유무), 한 자리 · 두 자리 덧셈 · 뺄셈, 가로식 · 세로식(받아올림 메모 칸), 구슬 힌트(받아올림 · 받아내림 포함)
 - 6단계 일부: 학습 기록, 효과음(시스템 소리), 단어 퀴즈, 틀린 문제 다시 풀기 / 남음: TTS
 - 오늘의 학습: 수학만 (모두 맞힐 때까지 판마다 기록, 오답 노트). 국어 단어장 · 한자는 아직
-- 한자: 한자 공부(급수 단위 칸 목록 · 카드), 사전 모드 › 한자 사전 (검색 · 급수 까지 목록 · 카드). 사전 모드에 구구단 · 국어 사전(단어장 검색)도. 부수 훈음은 부수 글자가 배정한자에 있을 때만 (宀 · 隹 등은 없음)
+- 한자: 한자 공부(급수 단위 칸 목록 · 카드 · 급수 퀴즈), 사전 모드 › 한자 사전 (검색 · 급수 까지 목록 · 카드). 사전 모드에 구구단 · 국어 사전(단어장 검색)도. 부수 훈음은 부수 글자가 배정한자에 있을 때만 (宀 · 隹 등은 없음)
 
 ## 주의
 

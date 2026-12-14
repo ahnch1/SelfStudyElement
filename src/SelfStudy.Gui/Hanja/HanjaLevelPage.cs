@@ -30,6 +30,7 @@ public sealed class HanjaLevelPage : StudyPage
         title.Dock = DockStyle.None;
         title.Margin = new Padding(Ui.S(12), Ui.S(10), Ui.S(4), 0);
         top.Controls.AddRange([title, prevLevel, levelBox, nextLevel]);
+        top.Controls.Add(Ui.Button("퀴즈 풀기", Theme.Green, 13f, (_, _) => StartQuiz()));
         top.Controls.Add(Ui.Button("한자 사전에서 찾기", Theme.SettingsButton, 13f, (_, _) => Navigator.Show(new HanjaPage(Services))));
 
         var bottom = Ui.CenteredRow(
@@ -67,6 +68,11 @@ public sealed class HanjaLevelPage : StudyPage
         int saved = levels.FindIndex(l => l.Code == Services.Records.Data.LastHanjaLevel);
         if (levels.Count > 0) levelBox.SelectedIndex = Math.Max(0, saved);
         else ShowSelected();
+    }
+
+    void StartQuiz()
+    {
+        if (levelBox.SelectedIndex >= 0) Navigator.Show(new HanjaQuizPage(Services, levels[levelBox.SelectedIndex]));
     }
 
     void MoveLevel(int delta)

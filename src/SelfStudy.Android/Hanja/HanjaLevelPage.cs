@@ -44,6 +44,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
         top.AddView(prevLevel, Ui.Wrap(4));
         top.AddView(levelButton, Ui.Wrap(4));
         top.AddView(nextLevel, Ui.Wrap(4));
+        top.AddView(Button("퀴즈 풀기", AppTheme.ContinueButton, 13f, () => { if (levels.Count > 0) Navigator.Show(new HanjaQuizPage(Host, levels[levelIndex])); }), Ui.Wrap(8));
         top.AddView(Button("한자 사전에서 찾기", AppTheme.SettingsButton, 13f, () => Navigator.Show(new HanjaPage(Host))), Ui.Wrap(8));
 
         adapter = new HanjaGridAdapter(Ctx);

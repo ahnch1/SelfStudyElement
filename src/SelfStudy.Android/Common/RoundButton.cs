@@ -53,6 +53,13 @@ public sealed class RoundButton : View
         set { textPaint.TextSize = value; RequestLayout(); Invalidate(); }
     }
 
+    /// <summary>글꼴 (한자 보기 등)</summary>
+    public Typeface? Typeface
+    {
+        get => textPaint.Typeface;
+        set { textPaint.SetTypeface(value); RequestLayout(); Invalidate(); }
+    }
+
     int Depth => Ui.S(4);
     float Radius => Ui.Sf(14);
     int LineH => (int)(textPaint.FontSpacing);
