@@ -71,6 +71,7 @@ public sealed class KoreanDictPage : StudyPage
         var w = list.SelectedIndex >= 0 && list.SelectedIndex < shown.Count ? shown[list.SelectedIndex] : null;
         string empty = Services.WordsError
             ?? (dictionary.Entries.Count == 0 ? "단어장에 낱말이 없어요." : $"'{search.Text.Trim()}' 에 맞는 낱말이 없어요.\n다른 말로 찾아볼까요?");
+        card.Hanja = Services.Hanja;
         card.ShowWord(w, WordMark.None, empty);
     }
 

@@ -104,6 +104,7 @@ public sealed class VocabPage : StudyPage
         string empty = Services.WordsError ?? (Services.Words.Words.Count == 0
             ? "단어장에 낱말이 없어요.\nreference\\kice_dict.json 에 낱말을 넣어 주세요."
             : "보여 줄 낱말이 없어요.\n다른 낱말 묶음을 골라 볼까요?");
+        card.Hanja = Services.Hanja;
         card.ShowWord(w, w is null ? WordMark.None : Services.Records.Data.MarkOf(w.Word), empty);
         position.Text = deck.Count == 0 ? "" : $"{deck.Index + 1} / {deck.Count}";
         quizButton.Enabled = deck.Cards.Any(x => x.Quizzable) && Services.Words.Words.Select(x => x.Word).Distinct().Count() >= 2;

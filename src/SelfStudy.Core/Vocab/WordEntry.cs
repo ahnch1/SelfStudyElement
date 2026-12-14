@@ -21,6 +21,8 @@ public sealed record WordEntry
     public int Grade { get; init; } = 1;
     public string? Pronunciation { get; init; }
     public string? Source { get; init; }
+    /// <summary>뜻이 같은 한자 (훈이 이 낱말인 배정한자, 쉬운 급수부터). 없으면 빈 배열</summary>
+    public HunHanja[] HunHanja { get; init; } = [];
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasHanja => !string.IsNullOrWhiteSpace(Hanja);

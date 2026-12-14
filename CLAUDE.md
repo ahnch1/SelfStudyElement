@@ -5,7 +5,7 @@
 ## 구조
 
 - SelfStudy.Core (net8.0): UI 무관 로직
-  - Vocab/: WordDictionary(국어 사전: 가나다 순, 여러 학년에 있는 낱말은 하나만, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻풀이), WordEntry(낱말 · 품사 Pos · 뜻풀이 Senses · 학년 · 번호 No, Meaning = 첫 뜻, QuizMeaning = 낱말이 들어 있지 않은 첫 뜻 → 그런 뜻이나 한자가 있어야 퀴즈. 한자 · 훈음 · 발음 · 예문 · 교재는 파일에 있을 때만), WordBook(kice_dict.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
+  - Vocab/: WordDictionary(국어 사전: 가나다 순, 여러 학년에 있는 낱말은 하나만, 찾기 = 낱말 같음 → 시작 → 포함 → 한자 → 뜻풀이), WordEntry(낱말 · 품사 Pos · 뜻풀이 Senses · 학년 · 번호 No, Meaning = 첫 뜻, QuizMeaning = 낱말이 들어 있지 않은 첫 뜻 → 그런 뜻이나 한자가 있어야 퀴즈. 한자 · 훈음 · 발음 · 예문 · 교재는 파일에 있을 때만, HunHanja = 뜻이 같은 한자 (Char · Reading → Hun · Sound)), WordBook(kice_dict.json 읽기), WordDeck(순서대로/무작위, 끝에서 처음으로), WordQuiz(뜻→낱말, 한자→낱말, 초성→낱말(CreateInitials: 한글 2~5글자, 오답 = 글자 수 같고 초성 다름 · 첫 초성 같은 것 먼저), 보기 4개)
   - Arithmetic/: TimesTable(구구단 줄 · 같은 수 더하기), MathOptions(연산 · 자릿수 · 표시 방식 · 받아올림 · 문제 수), ProblemGenerator(기획서 4.2 규칙), MathProblem, MathSession(채점 · 힌트 · 넘어가기 기록, Go 이전/다음, MoveNext = 안 끝난 다음 문제, IsFinished = 모두 맞힘/넘어감)
   - Hint/: HintBuilder(구슬 힌트 단계 = 설명 문구 + 구슬 배치), SceneBuilder, BeadScene(BeadItem: Id · 종류 · 색 역할 · 구역 · 자리 · 상태 · 번호 · MergeTo · From)
   - Hanja/: HanjaEntry(한자 · 대표음 sound · 급수 level · 대표훈음 reading · 부수 · 부수 밖 획수 · 총획 · 음표 long), HanjaLevel(급수 두 자리: 앞 = 급수, 뒤 2 = Ⅱ, 0x = 특급, 12 = 2급 인명·지명용, 코드 클수록 쉬움), HanjaDictionary(대표음 → 쉬운 급수 순, OfExam = 그 급수에서 새로 배우는 한자만 (2급은 12 포함), 검색: 한자 → 음 → 초성 → 훈 같음 → 훈 시작 → 훈음 포함)
@@ -15,7 +15,7 @@
   - Text/Korean: 은/는, 우리말 수 세기, 초성(Initials) / Feedback: 칭찬 · 다시 해 보기 문구
 - SelfStudy.Gui (net8.0-windows): 화면
   - Common/: StudyPage(화면 하나, INavigator로 전환), AppServices(단어장 · 기록), Ui(큰 버튼 · 라벨 · 배치)
-  - Home/HomePage, Vocab/(VocabPage · WordCardView · VocabQuizPage), Hanja/(HanjaLevelPage 한자 공부 = 급수 단위 칸 목록(HanjaGridView) + 카드 · 마지막 급수 기억(StudyRecord.LastHanjaLevel), HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
+  - Home/HomePage, Vocab/(VocabPage · WordCardView 낱말 = 위 고정 자리 · 한 줄 맞춤, 오른쪽 HunHanjaPanel = 뜻이 같은 한자 ◀ ▶ 한 글자씩 · VocabQuizPage), Hanja/(HanjaLevelPage 한자 공부 = 급수 단위 칸 목록(HanjaGridView) + 카드 · 마지막 급수 기억(StudyRecord.LastHanjaLevel), HanjaPage 사전 모드: 검색창 · 급수 까지 고르기 · 왼쪽 HanjaListView 가상 목록 · 오른쪽 HanjaCardView), Arithmetic/(MathSetupPage 지금 세트(설정 + 그 기록) 시작 · 이어 하기 · 달력에서 세트 고르기(MathSetForm), MathStarter 같은 세트면 덮어쓰기 / 새 기록으로 물음(Common/ChoiceForm), MathSettingsForm · MathOptionsGrid 같은 크기 버튼 표, MathPlayPage(StudyTask 필수, ◀ 이전 · 다음 ▶ 으로 문제 이동(맞힌 문제는 답 표시), ProgressDots 오른쪽 진행 표시 = 지금 위치 · 누르면 이동, 모두 맞히거나 넘어가면 RecordRound) · ProblemView: 가로식 · 세로식 · NumberPad · MathResultPage), Today/(TodayPage 날짜별 오늘의 학습 · WrongNotePage 오답 노트 · StudyCalendarView 시작 화면 오른쪽 위 달력: 초록 완료 · 주황 진행중, 날짜 누르면 그날 학습)
   - Hint/: HintForm(단계 넘기기 · 자동 재생 · 다시 보기), BeadCanvas(애니메이션), BeadLayout(구역 배치, 단위 = 구슬 지름), BeadPainter
   - AppBranding(창 제목 "화면 - SelfStudy v버전" · 아이콘), Theme(색 · 글꼴 · ButtonStyle · SubjectStyle, 한자 글꼴은 Noto Serif KR → 바탕), ThemeSpec(theme.json 읽기) · Assets(임베디드 그림)
   - Common/RoundButton(둥근 입체 버튼, Ui.Button 이 모두 이걸 만듦, 바탕색 → Theme.StyleFor: 회색 = 베이지 돌아가기), ThemeControls(PaintedControl 투명 바탕 · ImageBox · PillLabel 알약 배지 · SpeechBubble 말풍선 · FooterBanner 아래 띠), StudyPage.Decorated(바탕 발자국 · 별 무늬)
@@ -41,6 +41,7 @@
   - 뜻풀이 (tools/kice_lines.py): 줄마다 잘라 읽음. 짧은 줄은 Windows OCR 이 자주 틀림 → 잘 읽히는 줄(195쪽 '쪽지' 둘째 뜻)을 앞에 붙여 읽고 뗌, 여러 그림으로 다수결. 파란 번호 표시(「1」 [2] [ I ])는 지우고 읽고, 줄 맨 앞이 파랗면 새 뜻
   - 확인할 것: doc/Data/kice_ocr/review.txt (품사 이름이 아닌 것, 한글답지 않은 뜻 줄)
   - 품사가 낱말과 안 맞는 곳(정확하다 「명사」 등)은 책에 그렇게 인쇄된 것 → 그대로 둠
+- 뜻이 같은 한자 hunHanja [{char, reading}]: tools/build_word_hanja.py (py tools/build_word_hanja.py, build_kice.py 가 끝에 부름). 훈이 낱말인 배정한자 (hanja.json 에 있는 것만), 동사 · 형용사는 관형형으로 맞춤 (가다 → 갈, 가깝다 → 가까울, 크다 → 큰, ㅂ · ㄷ · ㅅ · ㅎ 불규칙), 쉬운 급수 먼저. 소리만 같은 것(달다 ↔ 달 月)은 tools/word_hanja_fixes.json exclude 에 적어 뺌. 235개 낱말
 - 이전 단어장(words.json · build_words.py · word_details.json, 교재 색인)은 폐기
 
 ## 한자 사전 (reference/hanja.json)

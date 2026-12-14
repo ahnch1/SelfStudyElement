@@ -20,6 +20,7 @@ import sys
 
 from PIL import Image, ImageOps
 
+import build_word_hanja
 import kice_lines
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -230,6 +231,7 @@ def main():
         json.dump(entries, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(f"{len(entries)}개 → {OUT}  (학년별 {dict(sorted(counters.items()))}, 확인할 것 {len(review)}개)")
+    build_word_hanja.main()  # 뜻이 같은 한자 (hunHanja)
 
 
 if __name__ == "__main__":

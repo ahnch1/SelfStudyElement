@@ -38,7 +38,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
 
         card = new WordCardView(Ctx);
         var swipe = new GestureDetector(Ctx, new SwipeListener(Flip));
-        card.Touch += (_, e) => { swipe.OnTouchEvent(e.Event!); e.Handled = true; };
+        card.Touch += (_, e) => { if (!card.HandlePanelTouch(e.Event!)) swipe.OnTouchEvent(e.Event!); e.Handled = true; };
 
         var nav = Ui.Row(Ctx,
             Button("◀ 이전", AppTheme.BlueButton, 20f, () => Flip(-1)),
@@ -100,6 +100,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
     {
         var w = deck.Current;
         string empty = Data.Error ?? (Data.Words.Words.Count == 0 ? "단어장에 낱말이 없어요." : "보여 줄 낱말이 없어요.\n다른 낱말 묶음을 골라 볼까요?");
+        card.Hanja = Data.Hanja;
         card.ShowWord(w, w is null ? WordMark.None : Data.Records.Data.MarkOf(w.Word), empty);
         position.Text = deck.Count == 0 ? "" : $"{deck.Index + 1} / {deck.Count}";
         quizButton.Enabled = deck.Cards.Any(x => x.Quizzable) && Data.Words.Words.Select(x => x.Word).Distinct().Count() >= 2;

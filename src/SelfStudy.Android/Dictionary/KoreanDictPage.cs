@@ -78,6 +78,7 @@ public sealed class KoreanDictPage(MainActivity host) : Page(host)
     void ShowSelected()
     {
         string empty = Data.Error ?? (dictionary.Entries.Count == 0 ? "단어장에 낱말이 없어요." : $"'{search.Text?.Trim()}' 에 맞는 낱말이 없어요.\n다른 말로 찾아볼까요?");
+        card.Hanja = Data.Hanja;
         card.ShowWord(adapter.Selected, WordMark.None, empty);
     }
 

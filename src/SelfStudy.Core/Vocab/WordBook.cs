@@ -48,6 +48,8 @@ public sealed class WordBook
                 Example = w.Example?.Trim() ?? "",
                 Pronunciation = string.IsNullOrWhiteSpace(w.Pronunciation) ? null : w.Pronunciation.Trim(),
                 Source = string.IsNullOrWhiteSpace(w.Source) ? null : w.Source.Trim(),
+                HunHanja = (w.HunHanja ?? []).Where(h => h is not null && !string.IsNullOrWhiteSpace(h.Char))
+                    .Select(h => h with { Char = h.Char.Trim(), Reading = h.Reading?.Trim() ?? "" }).ToArray(),
             });
         return new WordBook(words);
     }
