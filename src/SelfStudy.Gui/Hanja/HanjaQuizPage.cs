@@ -27,7 +27,7 @@ public sealed class HanjaQuizPage : StudyPage
     readonly Font choiceHanjaFont = new(Theme.HanjaFontName, 40f);
     readonly System.Windows.Forms.Timer nextTimer = new() { Interval = 1300 };
     int index, firstTry;
-    bool missed;
+    bool missed, finished;
 
     public override string? PageTitle => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.Name})";
     public override BgmTrack Music => BgmTrack.Progress;
@@ -98,7 +98,7 @@ public sealed class HanjaQuizPage : StudyPage
         var q = questions[index];
         if (q.IsCorrect(choice))
         {
-            if (!missed) firstTry++;
+            if (!missed) { firstTry++; Services.Records.Data.AddStars(1, DateTime.Now); } // 한 번에 맞히면 별 하나
             Ui.Recolor(b, Theme.Green);
             feedback.ForeColor = Theme.Green;
             feedback.Text = $"{Feedback.PraiseText(Services.Rng)}  {q.Answer.Char} = {HanjaQuiz.ReadingText(q.Answer)}";
@@ -117,6 +117,7 @@ public sealed class HanjaQuizPage : StudyPage
 
     void Finish()
     {
+        finished = true;
         if (questions.Count > 0)
         {
             Services.Records.Data.Add(new QuizLog(DateTime.Now, questions.Count, firstTry));
@@ -135,7 +136,11 @@ public sealed class HanjaQuizPage : StudyPage
         endPanel.BringToFront();
     }
 
-    public override void OnLeaving() => nextTimer.Stop();
+    public override void OnLeaving()
+    {
+        nextTimer.Stop();
+        if (!finished && firstTry > 0) Services.SaveRecords(); // 그만두어도 모은 별은 남김
+    }
 
     protected override void Dispose(bool disposing)
     {

@@ -84,4 +84,35 @@ public class SessionAndRecordTests
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void StarsAddUpAndPersist()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "selfstudy-test-" + Guid.NewGuid().ToString("N"));
+        string path = Path.Combine(dir, RecordStore.FileName);
+        try
+        {
+            var day1 = new DateTime(2026, 12, 20, 9, 0, 0);
+            var day2 = new DateTime(2026, 12, 21, 9, 0, 0);
+            var store = new RecordStore(path);
+            // 예전 파일: 별 장부 없이 수학 · 퀴즈 기록만 → 기록에서 만듦
+            store.Data.Add(new QuizLog(day1, 10, 7));
+            store.Data.Add(new MathSessionLog(day2, "", 10, 4, 0, []));
+            Assert.Equal(7, store.Data.StarsOn(day1));
+            Assert.Equal(11, store.Data.TotalStars);
+
+            store.Data.AddStars(3, day2);
+            store.Data.AddStars(0, day2);
+            store.Save();
+
+            var again = new RecordStore(path);
+            Assert.Equal(7, again.Data.StarsOn(day2));
+            Assert.Equal(14, again.Data.TotalStars);
+            // 기록이 지워져도 별은 그대로
+            again.Data.MathLogs.Clear();
+            again.Data.QuizLogs.Clear();
+            Assert.Equal(14, again.Data.TotalStars);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
 }

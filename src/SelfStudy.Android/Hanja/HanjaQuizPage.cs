@@ -17,7 +17,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaStage level, HanjaQuiz
     LinearLayout choices = null!;
     FrameLayout root = null!;
     int index, firstTry;
-    bool missed, waiting, left;
+    bool missed, waiting, left, finished;
 
     public override string? Title => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.Name})";
     public override BgmTrack Music => BgmTrack.Progress;
@@ -85,7 +85,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaStage level, HanjaQuiz
         var q = questions[index];
         if (q.IsCorrect(choice))
         {
-            if (!missed) firstTry++;
+            if (!missed) { firstTry++; Data.Records.Data.AddStars(1, DateTime.Now); } // 한 번에 맞히면 별 하나
             b.Style = AppTheme.ContinueButton;
             feedback.SetTextColor(AppTheme.Green);
             feedback.Text = $"{Feedback.PraiseText(Data.Rng)}  {q.Answer.Char} = {HanjaQuiz.ReadingText(q.Answer)}";
@@ -105,6 +105,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaStage level, HanjaQuiz
 
     void Finish()
     {
+        finished = true;
         if (questions.Count > 0)
         {
             Data.Records.Data.Add(new QuizLog(DateTime.Now, questions.Count, firstTry));
@@ -123,5 +124,9 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaStage level, HanjaQuiz
         root.AddView(end);
     }
 
-    public override void OnLeaving() => left = true;
+    public override void OnLeaving()
+    {
+        left = true;
+        if (!finished && firstTry > 0) Data.SaveRecords(); // 그만두어도 모은 별은 남김
+    }
 }

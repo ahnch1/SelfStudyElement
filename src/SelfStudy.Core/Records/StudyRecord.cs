@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json.Serialization;
 using SelfStudy.Core.Arithmetic;
 using SelfStudy.Core.Vocab;
 
@@ -45,6 +47,12 @@ public sealed class StudyRecord
 
     /// <summary>수학 오답 노트 (지우지 않고 쌓음)</summary>
     public List<WrongNoteItem> WrongNotes { get; set; } = [];
+
+    /// <summary>
+    /// 날짜별 모은 별 (yyyy-MM-dd → 개수, 지우지 않음): 수학 · 퀴즈 문제를 한 번에 맞히면 하나씩.
+    /// 예전 파일(없음)이면 처음 쓸 때 남아 있는 수학 · 퀴즈 기록에서 만듦
+    /// </summary>
+    public Dictionary<string, int>? Stars { get; set; }
 
     public WordMark MarkOf(string word) => WordMarks.GetValueOrDefault(word);
 
@@ -101,6 +109,7 @@ public sealed class StudyRecord
     public void RecordRound(StudyTask task, MathSession session, DateTime when)
     {
         Add(task.AddRound(session, when));
+        AddStars(session.FirstTryCount, when);
         foreach (var r in session.Records)
         {
             string text = r.Problem.Text;
@@ -142,6 +151,30 @@ public sealed class StudyRecord
     }
 
 
-    /// <summary>그날 한 번에 맞힌 수학 문제 수 (시작 화면의 별)</summary>
-    public int StarsOn(DateTime day) => MathLogs.Where(l => l.When.Date == day.Date).Sum(l => l.FirstTry);
+    Dictionary<string, int> StarBook => Stars ??= BuildStars();
+
+    static string DayKey(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    /// <summary>한 번에 맞힌 문제만큼 별을 더함</summary>
+    public void AddStars(int count, DateTime when)
+    {
+        if (count <= 0) return;
+        string key = DayKey(when);
+        StarBook[key] = StarBook.GetValueOrDefault(key) + count;
+    }
+
+    /// <summary>그날 모은 별 (한 번에 맞힌 수학 · 퀴즈 문제 수)</summary>
+    public int StarsOn(DateTime day) => StarBook.GetValueOrDefault(DayKey(day));
+
+    /// <summary>지금까지 모은 별 (시작 화면 왼쪽 위)</summary>
+    [JsonIgnore] public int TotalStars => StarBook.Values.Sum();
+
+    /// <summary>예전 기록에서 날짜별 별: 수학 판 · 퀴즈 판의 한 번에 맞힌 수</summary>
+    Dictionary<string, int> BuildStars()
+    {
+        var book = new Dictionary<string, int>();
+        foreach (var (when, count) in MathLogs.Select(l => (l.When, l.FirstTry)).Concat(QuizLogs.Select(l => (l.When, l.FirstTry))))
+            if (count > 0) book[DayKey(when)] = book.GetValueOrDefault(DayKey(when)) + count;
+        return book;
+    }
 }

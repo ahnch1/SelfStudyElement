@@ -24,7 +24,7 @@ public sealed class IdiomQuizPage : StudyPage
     readonly Font hanjaFont = new(Theme.HanjaFontName, 60f);
     readonly System.Windows.Forms.Timer nextTimer = new() { Interval = 1500 };
     int index, firstTry;
-    bool missed;
+    bool missed, finished;
 
     public override string? PageTitle => $"사자성어 퀴즈 · {IdiomQuiz.ModeName(mode)}";
     public override BgmTrack Music => BgmTrack.Progress;
@@ -103,7 +103,7 @@ public sealed class IdiomQuizPage : StudyPage
         var q = questions[index];
         if (q.IsCorrect(choice))
         {
-            if (!missed) firstTry++;
+            if (!missed) { firstTry++; Services.Records.Data.AddStars(1, DateTime.Now); } // 한 번에 맞히면 별 하나
             Ui.Recolor(b, Theme.Green);
             feedback.ForeColor = Theme.Green;
             feedback.Text = $"{Feedback.PraiseText(Services.Rng)}  {q.Answer.Reading}({q.Answer.Hanja})";
@@ -122,6 +122,7 @@ public sealed class IdiomQuizPage : StudyPage
 
     void Finish()
     {
+        finished = true;
         if (questions.Count > 0)
         {
             Services.Records.Data.Add(new QuizLog(DateTime.Now, questions.Count, firstTry));
@@ -139,7 +140,11 @@ public sealed class IdiomQuizPage : StudyPage
         endPanel.BringToFront();
     }
 
-    public override void OnLeaving() => nextTimer.Stop();
+    public override void OnLeaving()
+    {
+        nextTimer.Stop();
+        if (!finished && firstTry > 0) Services.SaveRecords(); // 그만두어도 모은 별은 남김
+    }
 
     protected override void Dispose(bool disposing)
     {

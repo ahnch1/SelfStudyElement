@@ -5,7 +5,7 @@ using Orientation = Android.Widget.Orientation;
 namespace SelfStudy.Droid;
 
 /// <summary>
-/// 시작 화면 (Windows HomePage): 인사말 + 오늘의 학습 배지, 오른쪽 위 학습 달력,
+/// 시작 화면 (Windows HomePage): 왼쪽 위 모은 별, 인사말 + 오늘의 학습 배지, 오른쪽 위 학습 달력,
 /// 동물 친구 과목 카드 (국어 단어장 강아지 · 수학 연습 토끼 · 한자 공부(급수별) 부엉이 · 사전 모드), 아래 별 안내 띠
 /// </summary>
 public sealed class HomePage(MainActivity host) : Page(host)
@@ -37,8 +37,16 @@ public sealed class HomePage(MainActivity host) : Page(host)
         page.AddView(cards, Ui.Lp(-1, 0, 1));
 
         int stars = Data.Records.Data.StarsOn(DateTime.Today);
-        page.AddView(new FooterBanner(Ctx, stars > 0 ? $"오늘 모은 별  ★ {stars}개" : "수학 문제를 한 번에 맞히면 별을 모을 수 있어요 ★"), FooterBanner.Params());
-        return page;
+        page.AddView(new FooterBanner(Ctx, stars > 0 ? $"오늘 모은 별  ★ {stars}개" : "문제를 한 번에 맞히면 별을 모을 수 있어요 ★"), FooterBanner.Params());
+
+        // 왼쪽 위 구석: 지금까지 모은 별
+        var root = new FrameLayout(Ctx);
+        root.AddView(page, new FrameLayout.LayoutParams(-1, -1));
+        var total = new PillLabel(Ctx, $"모은 별 {Data.Records.Data.TotalStars}개", AppTheme.StatusBadgeBack, AppTheme.StatusBadgeText, 16f, leadingIcon: Assets.Star);
+        var corner = new FrameLayout.LayoutParams(-2, -2, GravityFlags.Top | GravityFlags.Start);
+        corner.SetMargins(Ui.S(12), Ui.S(12), 0, 0);
+        root.AddView(total, corner);
+        return root;
     }
 
     SubjectCard Card(string title, string sample, SubjectStyle style, Action open)

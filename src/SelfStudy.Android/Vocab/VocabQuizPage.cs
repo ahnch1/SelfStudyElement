@@ -17,7 +17,7 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
     LinearLayout choices = null!;
     FrameLayout root = null!;
     int index, firstTry;
-    bool missed, waiting, left;
+    bool missed, waiting, left, finished;
 
     public override string? Title => initials ? "초성 퀴즈" : $"낱말 퀴즈 · {WordQuiz.ModeName(mode)}";
     public override BgmTrack Music => BgmTrack.Progress;
@@ -90,7 +90,7 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
         var q = questions[index];
         if (q.IsCorrect(choice))
         {
-            if (!missed) firstTry++;
+            if (!missed) { firstTry++; Data.Records.Data.AddStars(1, DateTime.Now); } // 한 번에 맞히면 별 하나
             b.Style = AppTheme.ContinueButton;
             feedback.SetTextColor(AppTheme.Green);
             feedback.Text = q.ChoicesAreMeanings ? $"{Feedback.PraiseText(Data.Rng)}  {q.Answer.Word}" : Feedback.PraiseText(Data.Rng);
@@ -110,6 +110,7 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
 
     void Finish()
     {
+        finished = true;
         Data.Records.Data.Add(new QuizLog(DateTime.Now, questions.Count, firstTry));
         Data.SaveRecords();
         string msg = firstTry == questions.Count ? "모두 한 번에 맞혔어요! 정말 대단해요!" : "끝까지 잘 풀었어요!";
@@ -123,5 +124,9 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
         root.AddView(end);
     }
 
-    public override void OnLeaving() => left = true;
+    public override void OnLeaving()
+    {
+        left = true;
+        if (!finished && firstTry > 0) Data.SaveRecords(); // 그만두어도 모은 별은 남김
+    }
 }
