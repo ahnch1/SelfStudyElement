@@ -79,4 +79,62 @@ public class HanjaQuizTests
             Assert.All(qs, q => Assert.Equal(HanjaQuiz.ChoiceCount, q.Choices.Distinct().Count()));
         }
     }
+    [Theory]
+    [InlineData("물 수", "물")]
+    [InlineData("윗  상:", "윗")]
+    [InlineData("하/할 위(:)", "하/할")]
+    [InlineData("수", "")]
+    public void MeaningTextDropsSound(string reading, string meaning) => Assert.Equal(meaning, HanjaQuiz.MeaningText(E("X", "x", reading)));
+
+    [Fact]
+    public void HanjaToSoundOrMeaningShowsHanjaAndAsksSoundOrMeaning()
+    {
+        var kinds = new HashSet<HanjaQuizKind>();
+        for (int seed = 0; seed < 30; seed++)
+            foreach (var q in HanjaQuiz.Create(Level8, Level8, 10, new Random(seed), HanjaQuizMode.HanjaToSoundOrMeaning))
+            {
+                kinds.Add(q.Kind);
+                Assert.True(q.ClueIsHanja);
+                Assert.Equal(q.Answer.Char, q.Clue);
+                Assert.Contains(q.AnswerText, q.Choices);
+                Assert.Equal(q.Choices.Count, q.Choices.Distinct().Count());
+                if (q.Kind == HanjaQuizKind.HanjaToMeaning) Assert.Equal(HanjaQuiz.MeaningText(q.Answer), q.AnswerText);
+            }
+        // 손 수 · 물 수 처럼 소리가 같은 보기가 모자라면 뜻 문제로 바뀌어도 둘 다 나옴
+        Assert.Equal([HanjaQuizKind.HanjaToSound, HanjaQuizKind.HanjaToMeaning], kinds.Order());
+    }
+
+    [Fact]
+    public void ReadingToHanjaShowsReadingAndAsksHanja()
+    {
+        var qs = HanjaQuiz.Create(Level8, Level8, 10, new Random(3), HanjaQuizMode.ReadingToHanja);
+        Assert.Equal(Level8.Length, qs.Count);
+        Assert.All(qs, q =>
+        {
+            Assert.Equal(HanjaQuizKind.ReadingToHanja, q.Kind);
+            Assert.Equal(HanjaQuiz.ReadingText(q.Answer), q.Clue);
+            Assert.True(q.ChoicesAreHanja);
+            Assert.Equal(HanjaQuiz.ChoiceCount, q.Choices.Count);
+            Assert.Contains(q.Answer.Char, q.Choices);
+        });
+    }
+
+    [Theory]
+    [InlineData(HanjaQuizMode.HanjaToSoundOrMeaning)]
+    [InlineData(HanjaQuizMode.ReadingToHanja)]
+    public void RealDictionaryEveryLevelMakesModeQuiz(HanjaQuizMode mode)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SelfStudy.sln"))) dir = dir.Parent;
+        var dict = HanjaDictionary.Load(Path.Combine(dir!.FullName, "reference", HanjaDictionary.FileName));
+        var rng = new Random(11);
+        var allowed = HanjaQuiz.KindsOf(mode).Append(HanjaQuizKind.HanjaToReading).ToHashSet();
+        foreach (var exam in HanjaLevel.Exams)
+        {
+            var qs = HanjaQuiz.Create(dict.OfExam(exam), dict.Entries, 10, rng, mode);
+            Assert.Equal(10, qs.Count);
+            Assert.All(qs, q => Assert.Equal(HanjaQuiz.ChoiceCount, q.Choices.Distinct().Count()));
+            Assert.All(qs, q => Assert.Contains(q.Kind, allowed));
+        }
+    }
 }

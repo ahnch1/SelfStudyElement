@@ -8,8 +8,21 @@ public enum HanjaQuizKind
     HanjaToReading,
     /// <summary>훈음 보고 한자 고르기 (물 수 → 水)</summary>
     ReadingToHanja,
-    /// <summary>한자 보고 소리 고르기 (水 → 수)</summary>
+    /// <summary>한자 보고 소리(대표음) 고르기 (水 → 수)</summary>
     HanjaToSound,
+    /// <summary>한자 보고 뜻(훈) 고르기 (水 → 물)</summary>
+    HanjaToMeaning,
+}
+
+/// <summary>퀴즈 방식: 어떤 문제를 낼지</summary>
+public enum HanjaQuizMode
+{
+    /// <summary>섞어서 (훈음 · 한자 · 소리)</summary>
+    Mixed,
+    /// <summary>한자를 보고 대표음 또는 뜻 고르기 (사지선다)</summary>
+    HanjaToSoundOrMeaning,
+    /// <summary>뜻과 대표음을 보고 한자 고르기 (사지선다)</summary>
+    ReadingToHanja,
 }
 
 /// <summary>한자 퀴즈 문제 하나: 보기 중 AnswerText 가 정답</summary>
@@ -19,7 +32,8 @@ public sealed record HanjaQuizQuestion(HanjaQuizKind Kind, HanjaEntry Answer, IR
     {
         HanjaQuizKind.HanjaToReading => "이 한자의 뜻과 소리는 무엇일까요?",
         HanjaQuizKind.ReadingToHanja => "이 뜻과 소리를 가진 한자는 무엇일까요?",
-        _ => "이 한자는 어떻게 읽을까요?",
+        HanjaQuizKind.HanjaToMeaning => "이 한자의 뜻은 무엇일까요?",
+        _ => "이 한자의 대표음(소리)은 무엇일까요?",
     };
 
     /// <summary>크게 보여 줄 문제 글자: 한자 또는 훈음</summary>
@@ -40,25 +54,48 @@ public static class HanjaQuiz
 {
     public const int ChoiceCount = 4;
 
+    /// <summary>방식에 따라 낼 문제 종류 (이 가운데 무작위)</summary>
+    public static HanjaQuizKind[] KindsOf(HanjaQuizMode mode) => mode switch
+    {
+        HanjaQuizMode.HanjaToSoundOrMeaning => [HanjaQuizKind.HanjaToSound, HanjaQuizKind.HanjaToMeaning],
+        HanjaQuizMode.ReadingToHanja => [HanjaQuizKind.ReadingToHanja],
+        _ => [HanjaQuizKind.HanjaToReading, HanjaQuizKind.ReadingToHanja, HanjaQuizKind.HanjaToSound],
+    };
+
+    /// <summary>방식 이름 (화면 제목 · 버튼)</summary>
+    public static string ModeName(HanjaQuizMode mode) => mode switch
+    {
+        HanjaQuizMode.HanjaToSoundOrMeaning => "한자 → 뜻 · 음",
+        HanjaQuizMode.ReadingToHanja => "뜻 · 음 → 한자",
+        _ => "섞어서",
+    };
+
     /// <summary>
-    /// targets(보통 한 급수)에서 count 개를 골라 문제를 만듦. 종류는 무작위 (훈음 · 한자 · 소리).
+    /// targets(보통 한 급수)에서 count 개를 골라 문제를 만듦. 종류는 방식 안에서 무작위.
     /// 오답 보기는 targets 에서 먼저, 모자라면 distractors(보통 사전 전체)에서. 보기 글자는 서로 다름
     /// </summary>
-    public static List<HanjaQuizQuestion> Create(IReadOnlyList<HanjaEntry> targets, IReadOnlyList<HanjaEntry> distractors, int count, Random rng)
+    public static List<HanjaQuizQuestion> Create(IReadOnlyList<HanjaEntry> targets, IReadOnlyList<HanjaEntry> distractors, int count, Random rng,
+        HanjaQuizMode mode = HanjaQuizMode.Mixed)
     {
         var picked = targets.Where(Quizzable).DistinctBy(e => e.Char).ToList();
         picked.Shuffle(rng);
-        var kinds = Enum.GetValues<HanjaQuizKind>();
+        var kinds = KindsOf(mode);
 
         var questions = new List<HanjaQuizQuestion>();
         foreach (var answer in picked.Take(count))
         {
             var kind = kinds[rng.Next(kinds.Length)];
             var choices = Choices(kind, answer, targets, distractors, rng);
-            if (choices.Count < 2 && kind == HanjaQuizKind.HanjaToSound)
+            if (choices.Count < 2 && kind is HanjaQuizKind.HanjaToSound or HanjaQuizKind.HanjaToMeaning)
             {
-                kind = HanjaQuizKind.HanjaToReading; // 소리가 다른 보기가 없으면 훈음 문제로
+                // 소리(뜻)가 다른 보기가 없으면 같은 방식의 다른 종류로, 그래도 없으면 훈음 문제로
+                kind = kind == HanjaQuizKind.HanjaToSound ? HanjaQuizKind.HanjaToMeaning : HanjaQuizKind.HanjaToSound;
                 choices = Choices(kind, answer, targets, distractors, rng);
+                if (choices.Count < 2)
+                {
+                    kind = HanjaQuizKind.HanjaToReading;
+                    choices = Choices(kind, answer, targets, distractors, rng);
+                }
             }
             if (choices.Count < 2) continue;
             questions.Add(new HanjaQuizQuestion(kind, answer, choices));
@@ -66,8 +103,8 @@ public static class HanjaQuiz
         return questions;
     }
 
-    /// <summary>퀴즈에 낼 수 있는 한자: 글자 · 소리 · 훈음이 있음</summary>
-    public static bool Quizzable(HanjaEntry e) => e.Char.Length > 0 && e.Sound.Length > 0 && ReadingText(e).Length > 0;
+    /// <summary>퀴즈에 낼 수 있는 한자: 글자 · 소리 · 훈음 · 뜻(훈)이 있음</summary>
+    public static bool Quizzable(HanjaEntry e) => e.Char.Length > 0 && e.Sound.Length > 0 && MeaningText(e).Length > 0;
 
     static List<string> Choices(HanjaQuizKind kind, HanjaEntry answer, IReadOnlyList<HanjaEntry> targets, IReadOnlyList<HanjaEntry> distractors, Random rng)
     {
@@ -96,8 +133,17 @@ public static class HanjaQuiz
     {
         HanjaQuizKind.HanjaToReading => ReadingText(e),
         HanjaQuizKind.ReadingToHanja => e.Char,
+        HanjaQuizKind.HanjaToMeaning => MeaningText(e),
         _ => e.Sound,
     };
+
+    /// <summary>뜻(훈)만: 훈음에서 끝의 소리 한 마디를 뺌 (물 수 → 물, 윗 상 → 윗). 소리만 있으면 빈 문자열</summary>
+    public static string MeaningText(HanjaEntry e)
+    {
+        string reading = ReadingText(e);
+        int space = reading.LastIndexOf(' ');
+        return space > 0 ? reading[..space].Trim() : "";
+    }
 
     /// <summary>보여 줄 훈음: 첫 대표훈음에서 음표(: · (:))와 [ ] 풀이를 빼고 띄어쓰기 정리 (예: "윗  상:" → "윗 상")</summary>
     public static string ReadingText(HanjaEntry e)

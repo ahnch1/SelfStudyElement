@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace SelfStudy.Core.Hanja;
@@ -15,6 +16,7 @@ public sealed class HanjaDictionary
     };
 
     readonly Dictionary<string, HanjaEntry> byChar = [];
+    readonly Dictionary<string, HanjaEntry> byNormalized = [];
 
     public IReadOnlyList<HanjaEntry> Entries { get; }
 
@@ -24,7 +26,11 @@ public sealed class HanjaDictionary
             .OrderBy(e => e.Sound, StringComparer.Ordinal) // 한글 음절은 코드 순서 = 가나다 순
             .ThenBy(e => e.LevelInfo.Difficulty)
             .ToList();
-        foreach (var e in Entries) byChar.TryAdd(e.Char, e);
+        foreach (var e in Entries)
+        {
+            byChar.TryAdd(e.Char, e);
+            byNormalized.TryAdd(e.Char.Normalize(NormalizationForm.FormKC), e);
+        }
     }
 
     public static HanjaDictionary Empty { get; } = new([]);
@@ -59,6 +65,13 @@ public sealed class HanjaDictionary
     public IReadOnlyList<HanjaEntry> OfExam(HanjaLevel exam) => Entries.Where(e => e.LevelInfo.Exam == exam).ToList();
 
     public HanjaEntry? Find(string hanja) => byChar.GetValueOrDefault(hanja);
+
+    /// <summary>
+    /// 글자 하나를 찾되 호환 한자도 맞춤: 사전은 金(U+F90A) · 不(U+F967) 처럼 호환 한자로 둔 글자가 있고,
+    /// 천자문 · 사자성어 글은 통합 한자(U+91D1 …) → 둘 다 NFKC 로 맞춰 찾음
+    /// </summary>
+    public HanjaEntry? FindAny(string hanja) =>
+        Find(hanja) ?? byNormalized.GetValueOrDefault(hanja.Normalize(NormalizationForm.FormKC));
 
     /// <summary>한자가 쓰인 낱말 예 (hanja_words.json, 읽은 쪽에서 넣음). 없으면 빈 예시</summary>
     public HanjaExamples Examples { get; set; } = HanjaExamples.Empty;

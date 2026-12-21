@@ -44,7 +44,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
         top.AddView(prevLevel, Ui.Wrap(4));
         top.AddView(levelButton, Ui.Wrap(4));
         top.AddView(nextLevel, Ui.Wrap(4));
-        top.AddView(Button("퀴즈 풀기", AppTheme.ContinueButton, 13f, () => { if (levels.Count > 0) Navigator.Show(new HanjaQuizPage(Host, levels[levelIndex])); }), Ui.Wrap(8));
+        top.AddView(Button("퀴즈 풀기", AppTheme.ContinueButton, 13f, StartQuiz), Ui.Wrap(8));
         top.AddView(Button("한자 사전에서 찾기", AppTheme.SettingsButton, 13f, () => Navigator.Show(new HanjaPage(Host))), Ui.Wrap(8));
 
         adapter = new HanjaGridAdapter(Ctx);
@@ -72,6 +72,24 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
         page.AddView(bottom, Ui.Lp(-1, -2));
         SetLevel(levelIndex);
         return page;
+    }
+
+    /// <summary>퀴즈 방식 고르기: ① 한자 → 대표음 또는 뜻 ② 뜻 · 대표음 → 한자 ③ 섞어서 (모두 사지선다)</summary>
+    void StartQuiz()
+    {
+        if (levels.Count == 0) return;
+        var level = levels[levelIndex];
+        Dialogs.Ask(Ctx, "한자 퀴즈", $"{level.ExamName} 한자로 어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)", choice =>
+        {
+            HanjaQuizMode? mode = choice switch
+            {
+                0 => HanjaQuizMode.HanjaToSoundOrMeaning,
+                1 => HanjaQuizMode.ReadingToHanja,
+                2 => HanjaQuizMode.Mixed,
+                _ => null,
+            };
+            if (mode is { } m) Navigator.Show(new HanjaQuizPage(Host, level, m));
+        }, ("한자 보고 뜻 · 음 고르기", AppTheme.StartButton), ("뜻 · 음 보고 한자 고르기", AppTheme.ContinueButton), ("섞어서", AppTheme.SettingsButton));
     }
 
     void PickLevel()

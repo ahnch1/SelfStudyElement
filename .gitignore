@@ -380,3 +380,6 @@ doc/BGM/*.mp3
 
 # 배포용 APK 등 (빌드 결과, 저장소에 넣지 않음)
 dist/
+
+# 위키문헌 원본 캐시 (tools/build_cheonjamun.py 가 내려받음)
+doc/Data/wikisource/

@@ -8,7 +8,7 @@ using Orientation = Android.Widget.Orientation;
 namespace SelfStudy.Droid;
 
 /// <summary>한자 퀴즈 (Windows HanjaQuizPage, 한 급수): 한자 → 훈음 · 훈음 → 한자 · 한자 → 소리, 보기 4개 (틀리면 다시 고름)</summary>
-public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level) : Page(host)
+public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : Page(host)
 {
     public const int QuestionCount = 10;
 
@@ -19,12 +19,12 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level) : Page(ho
     int index, firstTry;
     bool missed, waiting, left;
 
-    public override string? Title => $"한자 퀴즈 ({level.ExamName})";
+    public override string? Title => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.ExamName})";
     public override BgmTrack Music => BgmTrack.Progress;
 
     public override View CreateView()
     {
-        questions = HanjaQuiz.Create(Data.Hanja.OfExam(level), Data.Hanja.Entries, QuestionCount, Data.Rng);
+        questions = HanjaQuiz.Create(Data.Hanja.OfExam(level), Data.Hanja.Entries, QuestionCount, Data.Rng, mode);
         progress = Text("", 16f, AppTheme.SubText, bold: true, GravityFlags.Left | GravityFlags.CenterVertical);
         prompt = Text("", 20f, AppTheme.Text, bold: true);
         clue = Text("", 28f);
@@ -54,7 +54,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level) : Page(ho
         if (index >= questions.Count) { Finish(); return; }
         var q = questions[index];
         missed = waiting = false;
-        progress.Text = $"{level.ExamName}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
+        progress.Text = $"{level.ExamName} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Prompt;
         clue.Typeface = q.ClueIsHanja ? AppTheme.Hanja() : AppTheme.Ui(bold: true);
         clue.SetTextSize(Android.Util.ComplexUnitType.Px, Ui.Pt(q.ClueIsHanja ? 72f : 44f));
@@ -118,7 +118,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level) : Page(ho
         end.AddView(Text(score + msg, 26f, AppTheme.Text, bold: true), Ui.Lp(-1, -2, 0, 12));
         end.AddView(Ui.Row(Ctx,
             Button("한자 공부로", AppTheme.BackButton, 18f, () => Navigator.Show(new HanjaLevelPage(Host))),
-            Button("다시 하기", AppTheme.ContinueButton, 18f, () => Navigator.Show(new HanjaQuizPage(Host, level)))), Ui.Lp(-1, -2));
+            Button("다시 하기", AppTheme.ContinueButton, 18f, () => Navigator.Show(new HanjaQuizPage(Host, level, mode)))), Ui.Lp(-1, -2));
         root.RemoveAllViews();
         root.AddView(end);
     }

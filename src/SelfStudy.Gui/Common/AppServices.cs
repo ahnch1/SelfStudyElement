@@ -1,3 +1,4 @@
+using SelfStudy.Core.Classics;
 using SelfStudy.Core.Hanja;
 using SelfStudy.Core.Records;
 using SelfStudy.Core.Vocab;
@@ -47,6 +48,21 @@ public sealed class AppServices(string wordsPath, string hanjaPath, RecordStore 
             Hanja = HanjaDictionary.Empty;
             HanjaError = ex.Message;
         }
+    }
+
+    readonly Dictionary<PhraseBookKind, (PhraseBook Book, string? Error)> phraseBooks = [];
+
+    /// <summary>천자문 · 명심보감 · 사자성어 (한자 사전과 같은 reference 폴더, 처음 쓸 때 읽음). 못 읽으면 빈 책 + 이유</summary>
+    public (PhraseBook Book, string? Error) Phrases(PhraseBookKind kind)
+    {
+        if (phraseBooks.TryGetValue(kind, out var loaded)) return loaded;
+        string path = Path.Combine(Path.GetDirectoryName(HanjaPath) ?? "", PhraseBook.FileName(kind));
+        try { loaded = (PhraseBook.Load(kind, path), null); }
+        catch (Exception ex) when (ex is PhraseBookException or IOException or UnauthorizedAccessException)
+        {
+            loaded = (PhraseBook.Empty(kind), ex.Message);
+        }
+        return phraseBooks[kind] = loaded;
     }
 
     /// <summary>학습 기록 저장. 실패하면 알리고 계속</summary>

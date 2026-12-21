@@ -5,12 +5,15 @@ using SelfStudy.Gui.Common;
 
 namespace SelfStudy.Gui.Hanja;
 
-/// <summary>한자 퀴즈 (한 급수): 한자 → 훈음 · 훈음 → 한자 · 한자 → 소리, 보기 4개 (틀리면 다시 고름)</summary>
+/// <summary>
+/// 한자 퀴즈 (한 급수, 사지선다, 틀리면 다시 고름). 방식: 한자 → 대표음 또는 뜻 · 뜻과 대표음 → 한자 · 섞어서
+/// </summary>
 public sealed class HanjaQuizPage : StudyPage
 {
     public const int QuestionCount = 10;
 
     readonly HanjaLevel level;
+    readonly HanjaQuizMode mode;
     readonly List<HanjaQuizQuestion> questions;
     readonly Label progress = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleLeft);
     readonly Label prompt = Ui.Label("", 20f, Theme.Text, bold: true);
@@ -26,13 +29,14 @@ public sealed class HanjaQuizPage : StudyPage
     int index, firstTry;
     bool missed;
 
-    public override string? PageTitle => $"한자 퀴즈 ({level.ExamName})";
+    public override string? PageTitle => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.ExamName})";
     public override BgmTrack Music => BgmTrack.Progress;
 
-    public HanjaQuizPage(AppServices services, HanjaLevel level) : base(services)
+    public HanjaQuizPage(AppServices services, HanjaLevel level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : base(services)
     {
         this.level = level;
-        questions = HanjaQuiz.Create(services.Hanja.OfExam(level), services.Hanja.Entries, QuestionCount, services.Rng);
+        this.mode = mode;
+        questions = HanjaQuiz.Create(services.Hanja.OfExam(level), services.Hanja.Entries, QuestionCount, services.Rng, mode);
         for (int i = 0; i < 2; i++)
         {
             choicePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -66,7 +70,7 @@ public sealed class HanjaQuizPage : StudyPage
         if (index >= questions.Count) { Finish(); return; }
         var q = questions[index];
         missed = false;
-        progress.Text = $"{level.ExamName}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
+        progress.Text = $"{level.ExamName} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Prompt;
         clue.Font = q.ClueIsHanja ? hanjaFont : readingFont;
         clue.ForeColor = q.ClueIsHanja ? Theme.HanjaColor : Theme.Blue;
@@ -125,7 +129,7 @@ public sealed class HanjaQuizPage : StudyPage
         endPanel.Controls.Add(Ui.Label(score + msg, 26f, Theme.Text, bold: true), 0, 0);
         endPanel.Controls.Add(Ui.CenteredRow(
             Ui.Button("한자 공부로", Theme.Gray, 18f, (_, _) => Navigator.Show(new HanjaLevelPage(Services))),
-            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new HanjaQuizPage(Services, level)))), 0, 1);
+            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new HanjaQuizPage(Services, level, mode)))), 0, 1);
         quizPanel.Visible = false;
         endPanel.Visible = true;
         endPanel.BringToFront();

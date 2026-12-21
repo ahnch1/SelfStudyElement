@@ -70,9 +70,21 @@ public sealed class HanjaLevelPage : StudyPage
         else ShowSelected();
     }
 
+    /// <summary>퀴즈 방식 고르기: ① 한자 → 대표음 또는 뜻 ② 뜻 · 대표음 → 한자 ③ 섞어서 (모두 사지선다)</summary>
     void StartQuiz()
     {
-        if (levelBox.SelectedIndex >= 0) Navigator.Show(new HanjaQuizPage(Services, levels[levelBox.SelectedIndex]));
+        if (levelBox.SelectedIndex < 0) return;
+        var level = levels[levelBox.SelectedIndex];
+        int choice = ChoiceForm.Ask(FindForm(), "한자 퀴즈", $"{level.ExamName} 한자로 어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)",
+            ("한자 보고 뜻 · 음 고르기", Theme.StartButton), ("뜻 · 음 보고 한자 고르기", Theme.ContinueButton), ("섞어서", Theme.SettingsButton));
+        HanjaQuizMode? mode = choice switch
+        {
+            0 => HanjaQuizMode.HanjaToSoundOrMeaning,
+            1 => HanjaQuizMode.ReadingToHanja,
+            2 => HanjaQuizMode.Mixed,
+            _ => null,
+        };
+        if (mode is { } m) Navigator.Show(new HanjaQuizPage(Services, level, m));
     }
 
     void MoveLevel(int delta)

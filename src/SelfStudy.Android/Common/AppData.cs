@@ -1,4 +1,5 @@
 using Android.Content;
+using SelfStudy.Core.Classics;
 using SelfStudy.Core.Hanja;
 using SelfStudy.Core.Records;
 using SelfStudy.Core.Vocab;
@@ -17,6 +18,7 @@ public sealed class AppData
 
     AppData(Context context)
     {
+        this.context = context;
         Words = Load(context, WordBook.FileName, WordBook.Parse, WordBook.Empty, out var wordsError);
         Hanja = Load(context, HanjaDictionary.FileName, HanjaDictionary.Parse, HanjaDictionary.Empty, out var hanjaError);
         Error = wordsError ?? hanjaError;
@@ -49,6 +51,27 @@ public sealed class AppData
             error = $"{file}: {ex.Message}";
             return empty;
         }
+    }
+
+    readonly Context context;
+    readonly Dictionary<PhraseBookKind, (PhraseBook Book, string? Error)> phraseBooks = [];
+
+    /// <summary>천자문 · 명심보감 · 사자성어 (Assets/reference/, 처음 쓸 때 읽음). 못 읽으면 빈 책 + 이유</summary>
+    public (PhraseBook Book, string? Error) Phrases(PhraseBookKind kind)
+    {
+        if (phraseBooks.TryGetValue(kind, out var loaded)) return loaded;
+        string file = PhraseBook.FileName(kind);
+        try
+        {
+            using var stream = context.Assets!.Open($"reference/{file}");
+            using var reader = new StreamReader(stream);
+            loaded = (PhraseBook.Parse(kind, reader.ReadToEnd()), null);
+        }
+        catch (Exception ex) when (ex is IOException or Java.IO.IOException or PhraseBookException)
+        {
+            loaded = (PhraseBook.Empty(kind), $"{file}: {ex.Message}");
+        }
+        return phraseBooks[kind] = loaded;
     }
 
     /// <summary>학습 기록 저장 (실패하면 false)</summary>

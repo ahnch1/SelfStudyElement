@@ -12,8 +12,9 @@ public sealed class AboutForm : Form
         "• 국어 단어장: 낱말 · 한자(훈과 음) · 뜻 · 예문 카드, 낱말 퀴즈\n" +
         "• 수학 연습: 덧셈 · 뺄셈, 한 자리 · 두 자리, 가로식 · 세로식\n" +
         "• 구슬 힌트: 받아올림 · 받아내림을 구슬 애니메이션으로\n" +
+        "• 한자 공부 · 사전: 급수별 한자, 한자 퀴즈, 천자문 · 명심보감 · 사자성어\n" +
         "• 학습 기록: 외운 낱말, 푼 문제, 모은 별\n\n" +
-        Core.Hanja.HanjaExamples.Credit;
+        Core.Hanja.HanjaExamples.Credit + "\n" + Core.Classics.PhraseBook.Credit;
 
     public AboutForm()
     {
