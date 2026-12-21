@@ -5,13 +5,16 @@ using SelfStudy.Gui.Common;
 
 namespace SelfStudy.Gui.Vocab;
 
-/// <summary>단어 퀴즈: 뜻 보고 낱말 고르기 · 한자 보고 읽는 소리 고르기, 또는 초성 퀴즈 (틀리면 다시 고름)</summary>
+/// <summary>
+/// 단어 퀴즈 (틀리면 다시 고름): 방식 = 낱말 보고 뜻 고르기 · 뜻 보고 낱말 고르기 · 섞어서 (한자 → 낱말 포함), 또는 초성 퀴즈
+/// </summary>
 public sealed class VocabQuizPage : StudyPage
 {
     public const int QuestionCount = 10;
 
     readonly IReadOnlyList<WordEntry> targets;
     readonly bool initials;
+    readonly WordQuizMode mode;
     readonly List<QuizQuestion> questions;
     readonly Label progress = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleLeft);
     readonly Label prompt = Ui.Label("", 20f, Theme.Text, bold: true);
@@ -26,17 +29,18 @@ public sealed class VocabQuizPage : StudyPage
     int index, firstTry;
     bool missed;
 
-    public override string? PageTitle => initials ? "초성 퀴즈" : "낱말 퀴즈";
+    public override string? PageTitle => initials ? "초성 퀴즈" : $"낱말 퀴즈 · {WordQuiz.ModeName(mode)}";
     public override BgmTrack Music => BgmTrack.Progress;
 
-    /// <param name="initials">초성 퀴즈 (아니면 뜻 · 한자 퀴즈)</param>
-    public VocabQuizPage(AppServices services, IReadOnlyList<WordEntry> targets, bool initials = false) : base(services)
+    /// <param name="initials">초성 퀴즈 (아니면 mode 방식의 낱말 퀴즈)</param>
+    public VocabQuizPage(AppServices services, IReadOnlyList<WordEntry> targets, bool initials = false, WordQuizMode mode = WordQuizMode.Mixed) : base(services)
     {
         this.targets = targets;
         this.initials = initials;
+        this.mode = mode;
         questions = initials
             ? WordQuiz.CreateInitials(targets, services.Words.Words, QuestionCount, services.Rng)
-            : WordQuiz.Create(targets, services.Words.Words, QuestionCount, services.Rng);
+            : WordQuiz.Create(targets, services.Words.Words, QuestionCount, services.Rng, mode);
         for (int i = 0; i < 2; i++)
         {
             choicePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -72,8 +76,8 @@ public sealed class VocabQuizPage : StudyPage
         missed = false;
         progress.Text = $"문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Hint is { } hint ? $"{q.Prompt}\n{hint}" : q.Prompt;
-        clue.Font = q.Kind switch { QuizKind.HanjaToWord => hanjaFont, QuizKind.InitialsToWord => initialsFont, _ => Theme.Font(28f) };
-        clue.ForeColor = q.Kind switch { QuizKind.HanjaToWord => Theme.HanjaColor, QuizKind.InitialsToWord => Theme.Blue, _ => Theme.Text };
+        clue.Font = q.Kind switch { QuizKind.HanjaToWord => hanjaFont, QuizKind.InitialsToWord or QuizKind.WordToMeaning => initialsFont, _ => Theme.Font(28f) };
+        clue.ForeColor = q.Kind switch { QuizKind.HanjaToWord => Theme.HanjaColor, QuizKind.InitialsToWord or QuizKind.WordToMeaning => Theme.Blue, _ => Theme.Text };
         clue.Text = q.Kind == QuizKind.InitialsToWord ? string.Join(" ", q.Clue.ToCharArray()) : q.Clue;
         feedback.Text = "";
 
@@ -82,7 +86,7 @@ public sealed class VocabQuizPage : StudyPage
         for (int i = 0; i < q.Choices.Count; i++)
         {
             string choice = q.Choices[i];
-            var b = Ui.Button(choice, Theme.Blue, 28f);
+            var b = Ui.Button(choice, Theme.Blue, q.ChoicesAreMeanings ? 16f : 28f);
             b.AutoSize = false;
             b.Dock = DockStyle.Fill;
             b.Click += (_, _) => Choose(b, choice);
@@ -100,7 +104,7 @@ public sealed class VocabQuizPage : StudyPage
             if (!missed) firstTry++;
             Ui.Recolor(b, Theme.Green);
             feedback.ForeColor = Theme.Green;
-            feedback.Text = Feedback.PraiseText(Services.Rng);
+            feedback.Text = q.ChoicesAreMeanings ? $"{Feedback.PraiseText(Services.Rng)}  {q.Answer.Word}" : Feedback.PraiseText(Services.Rng);
             Ui.PlayCorrectSound();
             nextTimer.Start();
         }
@@ -123,7 +127,7 @@ public sealed class VocabQuizPage : StudyPage
         endPanel.Controls.Add(Ui.Label($"{questions.Count}문제 중 {firstTry}문제를 한 번에 맞혔어요!\n{msg}", 26f, Theme.Text, bold: true), 0, 0);
         endPanel.Controls.Add(Ui.CenteredRow(
             Ui.Button("단어장으로", Theme.Gray, 18f, (_, _) => Navigator.Show(new VocabPage(Services))),
-            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new VocabQuizPage(Services, targets, initials)))), 0, 1);
+            Ui.Button("다시 하기", Theme.Green, 18f, (_, _) => Navigator.Show(new VocabQuizPage(Services, targets, initials, mode)))), 0, 1);
         quizPanel.Visible = false;
         endPanel.Visible = true;
         endPanel.BringToFront();

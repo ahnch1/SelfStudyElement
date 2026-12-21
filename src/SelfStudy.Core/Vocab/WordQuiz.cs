@@ -10,15 +10,29 @@ public enum QuizKind
     HanjaToWord,
     /// <summary>초성 보고 낱말 고르기 (예: ㅎㄱ → 학교)</summary>
     InitialsToWord,
+    /// <summary>낱말 보고 뜻 고르기</summary>
+    WordToMeaning,
 }
 
-/// <summary>퀴즈 문제 하나: 보기 중 Answer.Word 가 정답</summary>
+/// <summary>낱말 퀴즈 방식</summary>
+public enum WordQuizMode
+{
+    /// <summary>섞어서: 낱말 → 뜻 · 뜻 → 낱말 · 한자 → 낱말 가운데 무작위</summary>
+    Mixed,
+    /// <summary>낱말을 보고 뜻 고르기</summary>
+    WordToMeaning,
+    /// <summary>뜻을 보고 낱말 고르기</summary>
+    MeaningToWord,
+}
+
+/// <summary>퀴즈 문제 하나: 보기 중 AnswerText 가 정답 (낱말 → 뜻 은 뜻, 나머지는 낱말)</summary>
 public sealed record QuizQuestion(QuizKind Kind, WordEntry Answer, IReadOnlyList<string> Choices)
 {
     public string Prompt => Kind switch
     {
         QuizKind.MeaningToWord => "이 뜻을 가진 낱말은 무엇일까요?",
         QuizKind.HanjaToWord => "이 한자어는 어떻게 읽을까요?",
+        QuizKind.WordToMeaning => "이 낱말의 뜻은 무엇일까요?",
         _ => "초성을 보고 알맞은 낱말을 골라요",
     };
 
@@ -27,40 +41,88 @@ public sealed record QuizQuestion(QuizKind Kind, WordEntry Answer, IReadOnlyList
     {
         QuizKind.MeaningToWord => Answer.QuizMeaning ?? Answer.Meaning,
         QuizKind.HanjaToWord => Answer.Hanja ?? "",
+        QuizKind.WordToMeaning => Answer.Word,
         _ => Korean.Initials(Answer.Word),
     };
+
+    /// <summary>보기가 뜻 문장인지 (작은 글자로 여러 줄)</summary>
+    public bool ChoicesAreMeanings => Kind == QuizKind.WordToMeaning;
+
+    public string AnswerText => Kind == QuizKind.WordToMeaning ? Answer.QuizMeaning ?? Answer.Meaning : Answer.Word;
 
     /// <summary>초성 퀴즈의 도움말 (뜻이 있으면)</summary>
     public string? Hint => Kind == QuizKind.InitialsToWord && Answer.QuizMeaning is { } m ? $"뜻: {m}" : null;
 
-    public bool IsCorrect(string choice) => choice == Answer.Word;
+    public bool IsCorrect(string choice) => choice == AnswerText;
 }
 
 public static class WordQuiz
 {
     public const int ChoiceCount = 4;
 
-    /// <summary>
-    /// targets 중 뜻이나 한자가 있는 낱말에서 count 개를 골라 문제를 만듦. 오답 보기는 distractors(보통 단어장 전체)에서.
-    /// 뜻과 한자가 다 있으면 절반쯤 한자 문제로, 한자만 있으면 한자 문제로
-    /// </summary>
-    public static List<QuizQuestion> Create(IReadOnlyList<WordEntry> targets, IReadOnlyList<WordEntry> distractors, int count, Random rng)
+    /// <summary>방식 이름 (화면 제목)</summary>
+    public static string ModeName(WordQuizMode mode) => mode switch
     {
-        var picked = targets.Where(w => w.Quizzable).DistinctBy(w => w.Word).ToList();
+        WordQuizMode.WordToMeaning => "낱말 → 뜻",
+        WordQuizMode.MeaningToWord => "뜻 → 낱말",
+        _ => "섞어서",
+    };
+
+    /// <summary>방식에 낼 수 있는 낱말: 낱말 ↔ 뜻 은 퀴즈용 뜻이 있어야, 섞어서는 뜻이나 한자가 있으면</summary>
+    public static bool Quizzable(WordEntry w, WordQuizMode mode) => mode == WordQuizMode.Mixed ? w.Quizzable : w.QuizMeaning is not null;
+
+    /// <summary>
+    /// targets 에서 count 개를 골라 문제를 만듦. 오답 보기는 distractors(보통 단어장 전체)에서.
+    /// 섞어서: 뜻이 있으면 낱말 → 뜻 · 뜻 → 낱말 (한자가 있으면 한자 → 낱말도) 가운데 무작위, 뜻이 없으면 한자 문제.
+    /// 다른 뜻 보기가 모자라면 뜻 → 낱말 로
+    /// </summary>
+    public static List<QuizQuestion> Create(IReadOnlyList<WordEntry> targets, IReadOnlyList<WordEntry> distractors, int count, Random rng,
+        WordQuizMode mode = WordQuizMode.Mixed)
+    {
+        var picked = targets.Where(w => Quizzable(w, mode)).DistinctBy(w => w.Word).ToList();
         picked.Shuffle(rng);
-        var others = distractors.Select(w => w.Word).Concat(targets.Select(w => w.Word)).Distinct().ToList();
+        var all = distractors.Concat(targets).ToList();
+        var words = all.Select(w => w.Word).Distinct().ToList();
+        var meanings = all.Where(w => w.QuizMeaning is not null).DistinctBy(w => w.Word).Select(w => (w.Word, Meaning: w.QuizMeaning!)).ToList();
 
         var questions = new List<QuizQuestion>();
         foreach (var answer in picked.Take(count))
         {
-            var wrong = others.Where(w => w != answer.Word).ToList();
-            wrong.Shuffle(rng);
-            var choices = wrong.Take(ChoiceCount - 1).Append(answer.Word).ToList();
-            choices.Shuffle(rng);
-            var kind = answer.QuizMeaning is null || (answer.HasHanja && rng.Coin()) ? QuizKind.HanjaToWord : QuizKind.MeaningToWord;
-            questions.Add(new QuizQuestion(kind, answer, choices));
+            var kind = KindFor(answer, mode, rng);
+            if (kind == QuizKind.WordToMeaning)
+            {
+                string right = answer.QuizMeaning!;
+                var wrong = meanings.Where(m => m.Word != answer.Word && m.Meaning != right).Select(m => m.Meaning).Distinct().ToList();
+                if (wrong.Count > 0)
+                {
+                    wrong.Shuffle(rng);
+                    questions.Add(new QuizQuestion(kind, answer, Mix(wrong, right, rng)));
+                    continue;
+                }
+                kind = QuizKind.MeaningToWord;
+            }
+            var others = words.Where(w => w != answer.Word).ToList();
+            others.Shuffle(rng);
+            questions.Add(new QuizQuestion(kind, answer, Mix(others, answer.Word, rng)));
         }
         return questions;
+    }
+
+    static QuizKind KindFor(WordEntry w, WordQuizMode mode, Random rng)
+    {
+        if (mode == WordQuizMode.WordToMeaning) return QuizKind.WordToMeaning;
+        if (mode == WordQuizMode.MeaningToWord) return QuizKind.MeaningToWord;
+        if (w.QuizMeaning is null) return QuizKind.HanjaToWord;
+        QuizKind[] kinds = w.HasHanja ? [QuizKind.WordToMeaning, QuizKind.MeaningToWord, QuizKind.HanjaToWord] : [QuizKind.WordToMeaning, QuizKind.MeaningToWord];
+        return kinds[rng.Next(kinds.Length)];
+    }
+
+    /// <summary>오답 (섞어 둔 것) 앞에서 3개 + 정답, 다시 섞음</summary>
+    static List<string> Mix(List<string> wrong, string right, Random rng)
+    {
+        var choices = wrong.Take(ChoiceCount - 1).Append(right).ToList();
+        choices.Shuffle(rng);
+        return choices;
     }
 
     /// <summary>초성 퀴즈에 낼 수 있는 낱말: 한글 음절(과 띄어쓰기)만, 2~5 글자</summary>

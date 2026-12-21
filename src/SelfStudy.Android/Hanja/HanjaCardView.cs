@@ -59,7 +59,7 @@ public sealed class HanjaCardView(Context c) : PaintedView(c)
         }
         using (var badgeFont = Ui.TextPaint(Color.White, unit * 0.040f, bold: true))
         {
-            string text = $"{entry.LevelInfo.Name} 배정한자";
+            string text = entry.LevelInfo.IsValid ? $"{entry.LevelInfo.Name} 배정한자" : "천자문 글자 (배정한자 밖)";
             float bw = badgeFont.MeasureText(text) + Ui.S(24), bh = badgeFont.FontSpacing + Ui.S(8);
             var badge = new RectF(card.CenterX() - bw / 2, y + unit * 0.015f, card.CenterX() + bw / 2, y + unit * 0.015f + bh);
             using (var p = Ui.RoundRect(badge, bh / 2)) using (var b = Ui.Fill(AppTheme.Purple)) g.DrawPath(p, b);

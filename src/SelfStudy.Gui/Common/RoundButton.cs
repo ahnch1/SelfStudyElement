@@ -89,11 +89,12 @@ public sealed class RoundButton : Button
         var content = Rectangle.Round(face);
         if (icon is null)
         {
-            if (!Text.Contains('\n'))
+            if (!Text.Contains('\n') && TextRenderer.MeasureText(g, Text, Font, Size.Empty, TextFormatFlags.NoPrefix).Width <= content.Width)
             {
                 TextRenderer.DrawText(g, Text, Font, content, fore, flags | TextFormatFlags.HorizontalCenter);
                 return;
             }
+            // 여러 줄 (줄바꿈이 있거나 한 줄로 넘치면 낱말 단위로 줄바꿈)
             const TextFormatFlags multi = TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.WordBreak;
             var size = TextRenderer.MeasureText(g, Text, Font, new Size(content.Width, 0), multi);
             TextRenderer.DrawText(g, Text, Font, new Rectangle(content.X, content.Y + (content.Height - size.Height) / 2, content.Width, size.Height), fore, multi);

@@ -12,7 +12,7 @@ public sealed class HanjaQuizPage : StudyPage
 {
     public const int QuestionCount = 10;
 
-    readonly HanjaLevel level;
+    readonly HanjaStage level;
     readonly HanjaQuizMode mode;
     readonly List<HanjaQuizQuestion> questions;
     readonly Label progress = Ui.Label("", 16f, Theme.SubText, bold: true, ContentAlignment.MiddleLeft);
@@ -29,14 +29,14 @@ public sealed class HanjaQuizPage : StudyPage
     int index, firstTry;
     bool missed;
 
-    public override string? PageTitle => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.ExamName})";
+    public override string? PageTitle => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.Name})";
     public override BgmTrack Music => BgmTrack.Progress;
 
-    public HanjaQuizPage(AppServices services, HanjaLevel level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : base(services)
+    public HanjaQuizPage(AppServices services, HanjaStage level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : base(services)
     {
         this.level = level;
         this.mode = mode;
-        questions = HanjaQuiz.Create(services.Hanja.OfExam(level), services.Hanja.Entries, QuestionCount, services.Rng, mode);
+        questions = HanjaQuiz.Create(level.Entries, services.Hanja.Entries, QuestionCount, services.Rng, mode);
         for (int i = 0; i < 2; i++)
         {
             choicePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -70,7 +70,7 @@ public sealed class HanjaQuizPage : StudyPage
         if (index >= questions.Count) { Finish(); return; }
         var q = questions[index];
         missed = false;
-        progress.Text = $"{level.ExamName} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
+        progress.Text = $"{level.Name} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Prompt;
         clue.Font = q.ClueIsHanja ? hanjaFont : readingFont;
         clue.ForeColor = q.ClueIsHanja ? Theme.HanjaColor : Theme.Blue;
@@ -123,7 +123,7 @@ public sealed class HanjaQuizPage : StudyPage
             Services.SaveRecords();
         }
 
-        string msg = questions.Count == 0 ? "이 급수에는 퀴즈로 낼 한자가 없어요."
+        string msg = questions.Count == 0 ? "이 단계에는 퀴즈로 낼 한자가 없어요."
             : firstTry == questions.Count ? "모두 한 번에 맞혔어요! 정말 대단해요!" : "끝까지 잘 풀었어요!";
         string score = questions.Count == 0 ? "" : $"{questions.Count}문제 중 {firstTry}문제를 한 번에 맞혔어요!\n";
         endPanel.Controls.Add(Ui.Label(score + msg, 26f, Theme.Text, bold: true), 0, 0);

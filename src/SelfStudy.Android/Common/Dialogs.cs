@@ -39,13 +39,18 @@ public static class Dialogs
         var column = new LinearLayout(c) { Orientation = Orientation.Vertical };
         column.AddView(Ui.Text(c, title, 18f, AppTheme.Text, bold: true), Ui.Lp(-1, -2));
         column.AddView(Ui.Text(c, message, 15f), Ui.Lp(-1, -2, 0, 6));
-        var row = new LinearLayout(c) { Orientation = Orientation.Horizontal };
-        row.SetGravity(GravityFlags.Center);
-        column.AddView(row, Ui.Lp(-1, -2));
+        LinearLayout row = null!;
         int chosen = -1;
         Dialog? dialog = null;
+        int perRow = choices.Length > 3 ? 2 : choices.Length; // 넷 이상이면 두 개씩 줄을 나눔
         for (int i = 0; i < choices.Length; i++)
         {
+            if (i % Math.Max(1, perRow) == 0)
+            {
+                row = new LinearLayout(c) { Orientation = Orientation.Horizontal };
+                row.SetGravity(GravityFlags.Center);
+                column.AddView(row, Ui.Lp(-1, -2));
+            }
             int index = i;
             row.AddView(Ui.Button(c, choices[i].Text, choices[i].Style, 16f, () => { chosen = index; dialog?.Dismiss(); }), Ui.Wrap(6));
         }

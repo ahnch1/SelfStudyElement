@@ -140,6 +140,20 @@ public static class Ui
         return b;
     }
 
+    /// <summary>긴 글을 띄어쓰기에서 끊어 여러 줄로 (RoundButton 은 \n 으로만 줄을 바꿈). 한 줄 최대 글자 수 perLine</summary>
+    public static string BreakLines(string text, int perLine)
+    {
+        var lines = new List<string>();
+        string line = "";
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length > 0 && line.Length + 1 + word.Length > perLine) { lines.Add(line); line = word; }
+            else line = line.Length == 0 ? word : $"{line} {word}";
+        }
+        if (line.Length > 0) lines.Add(line);
+        return string.Join("\n", lines);
+    }
+
     static ToneGenerator? tone;
 
     /// <summary>맞혔을 때 소리 (Windows: 시스템 소리)</summary>

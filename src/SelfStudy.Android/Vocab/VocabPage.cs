@@ -23,7 +23,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
         deck = new WordDeck(Data.Rng);
         var names = BuildFilters();
         orderButton = Button("순서대로", AppTheme.TodayButton, 14f, () => Rebuild(!deck.Shuffled));
-        quizButton = Button("퀴즈 풀기", AppTheme.ContinueButton, 16f, () => Navigator.Show(new VocabQuizPage(Host, deck.Cards.ToList())));
+        quizButton = Button("퀴즈 풀기", AppTheme.ContinueButton, 16f, StartQuiz);
         initialsButton = Button("초성 퀴즈", AppTheme.StartButton, 16f, () => Navigator.Show(new VocabQuizPage(Host, deck.Cards.ToList(), initials: true)));
         position = Text("", 16f, AppTheme.SubText, bold: true, GravityFlags.Right | GravityFlags.CenterVertical);
 
@@ -52,8 +52,20 @@ public sealed class VocabPage(MainActivity host) : Page(host)
         page.AddView(card, Ui.Lp(-1, 0, 1));
         page.AddView(nav, Ui.Lp(-1, -2));
         Rebuild(false);
+        deck.JumpRandom(); // 처음 열면 무작위 낱말부터 (순서대로 넘기기는 그대로)
+        ShowCurrent();
         return page;
     }
+
+    /// <summary>퀴즈 방식 고르기: 낱말 → 뜻 · 뜻 → 낱말 · 섞어서 (모두 보기 4개)</summary>
+    void StartQuiz() => Dialogs.Ask(Ctx, "낱말 퀴즈", "어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)", choice =>
+    {
+        WordQuizMode? mode = choice switch { 0 => WordQuizMode.WordToMeaning, 1 => WordQuizMode.MeaningToWord, 2 => WordQuizMode.Mixed, _ => null };
+        if (mode is not { } m) return;
+        var cards = deck.Cards.ToList();
+        if (!cards.Any(w => WordQuiz.Quizzable(w, m))) { Dialogs.Alert(Ctx, "낱말 퀴즈", "지금 고른 낱말에는 이 퀴즈로 낼 뜻이 없어요.\n다른 방식을 골라 볼까요?"); return; }
+        Navigator.Show(new VocabQuizPage(Host, cards, mode: m));
+    }, ("낱말 보고 뜻 고르기", AppTheme.StartButton), ("뜻 보고 낱말 고르기", AppTheme.ContinueButton), ("섞어서", AppTheme.SettingsButton));
 
     List<string> BuildFilters()
     {

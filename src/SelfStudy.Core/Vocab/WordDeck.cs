@@ -22,6 +22,9 @@ public sealed class WordDeck(Random rng)
         Index = Math.Max(0, i);
     }
 
+    /// <summary>아무 카드로나 건너뜀 (처음 열 때 무작위 낱말)</summary>
+    public void JumpRandom() { if (cards.Count > 0) Index = rng.Next(cards.Count); }
+
     public void Next() { if (cards.Count > 0) Index = (Index + 1) % cards.Count; }
 
     public void Previous() { if (cards.Count > 0) Index = (Index - 1 + cards.Count) % cards.Count; }

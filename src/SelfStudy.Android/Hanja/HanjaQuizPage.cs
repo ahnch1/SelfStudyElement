@@ -8,7 +8,7 @@ using Orientation = Android.Widget.Orientation;
 namespace SelfStudy.Droid;
 
 /// <summary>한자 퀴즈 (Windows HanjaQuizPage, 한 급수): 한자 → 훈음 · 훈음 → 한자 · 한자 → 소리, 보기 4개 (틀리면 다시 고름)</summary>
-public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : Page(host)
+public sealed class HanjaQuizPage(MainActivity host, HanjaStage level, HanjaQuizMode mode = HanjaQuizMode.Mixed) : Page(host)
 {
     public const int QuestionCount = 10;
 
@@ -19,12 +19,12 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level, HanjaQuiz
     int index, firstTry;
     bool missed, waiting, left;
 
-    public override string? Title => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.ExamName})";
+    public override string? Title => $"한자 퀴즈 · {HanjaQuiz.ModeName(mode)} ({level.Name})";
     public override BgmTrack Music => BgmTrack.Progress;
 
     public override View CreateView()
     {
-        questions = HanjaQuiz.Create(Data.Hanja.OfExam(level), Data.Hanja.Entries, QuestionCount, Data.Rng, mode);
+        questions = HanjaQuiz.Create(level.Entries, Data.Hanja.Entries, QuestionCount, Data.Rng, mode);
         progress = Text("", 16f, AppTheme.SubText, bold: true, GravityFlags.Left | GravityFlags.CenterVertical);
         prompt = Text("", 20f, AppTheme.Text, bold: true);
         clue = Text("", 28f);
@@ -54,7 +54,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level, HanjaQuiz
         if (index >= questions.Count) { Finish(); return; }
         var q = questions[index];
         missed = waiting = false;
-        progress.Text = $"{level.ExamName} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
+        progress.Text = $"{level.Name} · {HanjaQuiz.ModeName(mode)}   문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Prompt;
         clue.Typeface = q.ClueIsHanja ? AppTheme.Hanja() : AppTheme.Ui(bold: true);
         clue.SetTextSize(Android.Util.ComplexUnitType.Px, Ui.Pt(q.ClueIsHanja ? 72f : 44f));
@@ -110,7 +110,7 @@ public sealed class HanjaQuizPage(MainActivity host, HanjaLevel level, HanjaQuiz
             Data.Records.Data.Add(new QuizLog(DateTime.Now, questions.Count, firstTry));
             Data.SaveRecords();
         }
-        string msg = questions.Count == 0 ? "이 급수에는 퀴즈로 낼 한자가 없어요."
+        string msg = questions.Count == 0 ? "이 단계에는 퀴즈로 낼 한자가 없어요."
             : firstTry == questions.Count ? "모두 한 번에 맞혔어요! 정말 대단해요!" : "끝까지 잘 풀었어요!";
         string score = questions.Count == 0 ? "" : $"{questions.Count}문제 중 {firstTry}문제를 한 번에 맞혔어요!\n";
         var end = new LinearLayout(Ctx) { Orientation = Orientation.Vertical };

@@ -61,9 +61,9 @@ public class VocabTests
         {
             Assert.True(q.Answer.Quizzable);
             if (!q.Answer.HasMeaning) Assert.Equal(QuizKind.HanjaToWord, q.Kind);
-            Assert.Contains(q.Answer.Word, q.Choices);
+            Assert.Contains(q.AnswerText, q.Choices);
             Assert.Equal(q.Choices.Count, q.Choices.Distinct().Count());
-            Assert.Equal(4, q.Choices.Count);
+            if (q.Kind != QuizKind.WordToMeaning) Assert.Equal(4, q.Choices.Count); // 뜻 보기는 뜻이 있는 낱말 수만큼
             if (q.Kind == QuizKind.HanjaToWord) Assert.True(q.Answer.HasHanja);
         }
     }

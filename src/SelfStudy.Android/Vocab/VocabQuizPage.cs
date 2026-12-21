@@ -7,8 +7,8 @@ using Orientation = Android.Widget.Orientation;
 
 namespace SelfStudy.Droid;
 
-/// <summary>단어 퀴즈 (Windows VocabQuizPage): 뜻 보고 낱말 고르기 · 한자 보고 읽는 소리 고르기, 또는 초성 퀴즈 (틀리면 다시 고름)</summary>
-public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> targets, bool initials = false) : Page(host)
+/// <summary>단어 퀴즈 (Windows VocabQuizPage): 낱말 → 뜻 · 뜻 → 낱말 · 섞어서, 또는 초성 퀴즈 (틀리면 다시 고름)</summary>
+public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> targets, bool initials = false, WordQuizMode mode = WordQuizMode.Mixed) : Page(host)
 {
     public const int QuestionCount = 10;
 
@@ -19,14 +19,14 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
     int index, firstTry;
     bool missed, waiting, left;
 
-    public override string? Title => initials ? "초성 퀴즈" : "낱말 퀴즈";
+    public override string? Title => initials ? "초성 퀴즈" : $"낱말 퀴즈 · {WordQuiz.ModeName(mode)}";
     public override BgmTrack Music => BgmTrack.Progress;
 
     public override View CreateView()
     {
         questions = initials
             ? WordQuiz.CreateInitials(targets, Data.Words.Words, QuestionCount, Data.Rng)
-            : WordQuiz.Create(targets, Data.Words.Words, QuestionCount, Data.Rng);
+            : WordQuiz.Create(targets, Data.Words.Words, QuestionCount, Data.Rng, mode);
         progress = Text("", 16f, AppTheme.SubText, bold: true, GravityFlags.Left | GravityFlags.CenterVertical);
         prompt = Text("", 20f, AppTheme.Text, bold: true);
         clue = Text("", 28f);
@@ -59,11 +59,11 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
         progress.Text = $"문제 {index + 1} / {questions.Count}    ★ {firstTry}";
         prompt.Text = q.Hint is { } hint ? $"{q.Prompt}\n{hint}" : q.Prompt;
         bool hanja = q.Kind == QuizKind.HanjaToWord;
-        bool init = q.Kind == QuizKind.InitialsToWord;
+        bool init = q.Kind is QuizKind.InitialsToWord or QuizKind.WordToMeaning;
         clue.Typeface = hanja ? AppTheme.Hanja() : AppTheme.Ui(bold: init);
         clue.SetTextSize(Android.Util.ComplexUnitType.Px, Ui.Pt(hanja ? 60f : init ? 56f : 28f));
         clue.SetTextColor(hanja ? AppTheme.HanjaColor : init ? AppTheme.Blue : AppTheme.Text);
-        clue.Text = init ? string.Join(" ", q.Clue.ToCharArray()) : q.Clue;
+        clue.Text = q.Kind == QuizKind.InitialsToWord ? string.Join(" ", q.Clue.ToCharArray()) : q.Clue;
         feedback.Text = "";
 
         choices.RemoveAllViews();
@@ -77,7 +77,9 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
             }
             string choice = q.Choices[i];
             RoundButton? b = null;
-            b = Button(choice, AppTheme.BlueButton, 28f, () => Choose(b!, choice));
+            b = q.ChoicesAreMeanings
+                ? Button(Ui.BreakLines(choice, 18), AppTheme.BlueButton, 15f, () => Choose(b!, choice))
+                : Button(choice, AppTheme.BlueButton, 28f, () => Choose(b!, choice));
             row!.AddView(b, Ui.Lp(0, -1, 1, 8));
         }
     }
@@ -91,7 +93,7 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
             if (!missed) firstTry++;
             b.Style = AppTheme.ContinueButton;
             feedback.SetTextColor(AppTheme.Green);
-            feedback.Text = Feedback.PraiseText(Data.Rng);
+            feedback.Text = q.ChoicesAreMeanings ? $"{Feedback.PraiseText(Data.Rng)}  {q.Answer.Word}" : Feedback.PraiseText(Data.Rng);
             Ui.PlayCorrectSound();
             waiting = true;
             root.PostDelayed(() => { if (left) return; index++; ShowQuestion(); }, 1300);
@@ -116,7 +118,7 @@ public sealed class VocabQuizPage(MainActivity host, IReadOnlyList<WordEntry> ta
         end.AddView(Text($"{questions.Count}문제 중 {firstTry}문제를 한 번에 맞혔어요!\n{msg}", 26f, AppTheme.Text, bold: true), Ui.Lp(-1, -2, 0, 12));
         end.AddView(Ui.Row(Ctx,
             Button("단어장으로", AppTheme.BackButton, 18f, () => Navigator.Show(new VocabPage(Host))),
-            Button("다시 하기", AppTheme.ContinueButton, 18f, () => Navigator.Show(new VocabQuizPage(Host, targets, initials)))), Ui.Lp(-1, -2));
+            Button("다시 하기", AppTheme.ContinueButton, 18f, () => Navigator.Show(new VocabQuizPage(Host, targets, initials, mode)))), Ui.Lp(-1, -2));
         root.RemoveAllViews();
         root.AddView(end);
     }

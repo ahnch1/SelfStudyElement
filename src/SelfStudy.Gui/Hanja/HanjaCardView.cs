@@ -73,7 +73,7 @@ public sealed class HanjaCardView : Control
         var level = entry.LevelInfo;
         using (var badgeFont = Theme.PixelFont(unit * 0.040f, bold: true))
         {
-            string text = $"{level.Name} 배정한자";
+            string text = level.IsValid ? $"{level.Name} 배정한자" : "천자문 글자 (배정한자 밖)";
             var size = TextRenderer.MeasureText(g, text, badgeFont);
             var badge = new RectangleF(card.X + (card.Width - size.Width - Ui.S(24)) / 2f, y + unit * 0.015f, size.Width + Ui.S(24), size.Height + Ui.S(8));
             using (var path = Ui.RoundRect(badge, badge.Height / 2f))
