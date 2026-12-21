@@ -4,7 +4,7 @@ using SelfStudy.Core.Vocab;
 
 namespace SelfStudy.Core.Tests;
 
-/// <summary>낱말 퀴즈 방식 · 사자성어 퀴즈 · 한자 공부 단계 (천자문) 검사</summary>
+/// <summary>낱말 퀴즈 방식 · 사자성어 퀴즈 · 한자 공부 단계 (천자문 1000자 한 단계) 검사</summary>
 public class QuizModeTests
 {
     static string Reference(string file)
@@ -117,17 +117,13 @@ public class QuizModeTests
         var cheonjamun = PhraseBook.Load(PhraseBookKind.Cheonjamun, Reference(PhraseBook.FileName(PhraseBookKind.Cheonjamun)));
         var stages = HanjaStage.Build(dict, cheonjamun);
         Assert.Equal("8급", stages[0].Name);
-        var cj = stages.Where(s => s.IsCheonjamun).ToList();
-        Assert.Equal(13, cj.Count);
-        Assert.Equal(1000, cj.Sum(s => s.Entries.Count));
-        Assert.Equal("天", cj[0].Entries[0].Char);
-        Assert.StartsWith("천자문 1묶음 (1~80)", cj[0].Name);
+        var cj = Assert.Single(stages, s => s.IsCheonjamun);
+        Assert.Same(cj, stages[^1]);
+        Assert.Equal(1000, cj.Entries.Count);
+        Assert.Equal("天", cj.Entries[0].Char);
+        Assert.Equal("천자문  (1000자)", cj.ListName);
         Assert.Equal(stages.Count, stages.Select(s => s.Code).Distinct().Count());
-        foreach (var s in cj)
-        {
-            var qs = HanjaQuiz.Create(s.Entries, dict.Entries, 10, new Random(1), HanjaQuizMode.ReadingToHanja);
-            Assert.Equal(10, qs.Count);
-        }
-        Assert.Equal(stages.Count - 13, HanjaStage.Build(dict, null).Count);
+        Assert.Equal(10, HanjaQuiz.Create(cj.Entries, dict.Entries, 10, new Random(1), HanjaQuizMode.ReadingToHanja).Count);
+        Assert.Equal(stages.Count - 1, HanjaStage.Build(dict, null).Count);
     }
 }

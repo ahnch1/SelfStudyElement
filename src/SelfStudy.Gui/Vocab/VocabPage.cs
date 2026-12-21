@@ -116,7 +116,7 @@ public sealed class VocabPage : StudyPage
     /// <summary>퀴즈 방식 고르기: 낱말 → 뜻 · 뜻 → 낱말 · 섞어서 (모두 보기 4개)</summary>
     void StartQuiz()
     {
-        int choice = ChoiceForm.Ask(FindForm(), "낱말 퀴즈", "어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)",
+        int choice = ChoiceForm.Ask(FindForm(), "낱말 퀴즈", "어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)",
             ("낱말 보고 뜻 고르기", Theme.StartButton), ("뜻 보고 낱말 고르기", Theme.ContinueButton), ("섞어서", Theme.SettingsButton));
         WordQuizMode? mode = choice switch { 0 => WordQuizMode.WordToMeaning, 1 => WordQuizMode.MeaningToWord, 2 => WordQuizMode.Mixed, _ => null };
         if (mode is not { } m) return;

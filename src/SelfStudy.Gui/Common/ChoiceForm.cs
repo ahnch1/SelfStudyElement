@@ -38,6 +38,8 @@ public sealed class ChoiceForm : Form
             b.Margin = new Padding(Ui.S(6));
             buttons.Controls.Add(b);
         }
+        // 글은 버튼 줄 폭까지 한 줄로 (좁게 감싸면 한글이 낱말 가운데서 끊김), 더 긴 줄만 감쌈
+        text.MaximumSize = new Size(Math.Max(Ui.S(620), buttons.PreferredSize.Width), 0);
 
         var layout = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, RowCount = 2, Dock = DockStyle.Fill };
         layout.Controls.Add(text, 0, 0);

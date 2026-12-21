@@ -39,22 +39,29 @@ public static class Dialogs
         var column = new LinearLayout(c) { Orientation = Orientation.Vertical };
         column.AddView(Ui.Text(c, title, 18f, AppTheme.Text, bold: true), Ui.Lp(-1, -2));
         column.AddView(Ui.Text(c, message, 15f), Ui.Lp(-1, -2, 0, 6));
-        LinearLayout row = null!;
+        LinearLayout? row = null;
         int chosen = -1;
         Dialog? dialog = null;
-        int perRow = choices.Length > 3 ? 2 : choices.Length; // 넷 이상이면 두 개씩 줄을 나눔
+        int width = Math.Min(Ui.S(700), c.Resources!.DisplayMetrics!.WidthPixels - Ui.S(24));
+        int avail = width - Ui.S(48), used = 0; // 창 안쪽 폭 (창 여백 24 × 2)
+        int unspecified = View.MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified);
         for (int i = 0; i < choices.Length; i++)
         {
-            if (i % Math.Max(1, perRow) == 0)
+            int index = i;
+            var b = Ui.Button(c, choices[i].Text, choices[i].Style, 16f, () => { chosen = index; dialog?.Dismiss(); });
+            b.Measure(unspecified, unspecified);
+            int w = b.MeasuredWidth + Ui.S(12);
+            if (row is null || used + w > avail) // 버튼이 창 폭을 넘으면 다음 줄로 (글자가 잘리지 않게)
             {
                 row = new LinearLayout(c) { Orientation = Orientation.Horizontal };
                 row.SetGravity(GravityFlags.Center);
                 column.AddView(row, Ui.Lp(-1, -2));
+                used = 0;
             }
-            int index = i;
-            row.AddView(Ui.Button(c, choices[i].Text, choices[i].Style, 16f, () => { chosen = index; dialog?.Dismiss(); }), Ui.Wrap(6));
+            row.AddView(b, Ui.Wrap(6));
+            used += w;
         }
-        dialog = Show(c, column, dismissed: () => answer(chosen), widthPx: Ui.S(700));
+        dialog = Show(c, column, dismissed: () => answer(chosen), widthPx: width);
     }
 
     /// <summary>알림 (확인 버튼 하나)</summary>

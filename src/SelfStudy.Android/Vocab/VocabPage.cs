@@ -58,7 +58,7 @@ public sealed class VocabPage(MainActivity host) : Page(host)
     }
 
     /// <summary>퀴즈 방식 고르기: 낱말 → 뜻 · 뜻 → 낱말 · 섞어서 (모두 보기 4개)</summary>
-    void StartQuiz() => Dialogs.Ask(Ctx, "낱말 퀴즈", "어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)", choice =>
+    void StartQuiz() => Dialogs.Ask(Ctx, "낱말 퀴즈", "어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)", choice =>
     {
         WordQuizMode? mode = choice switch { 0 => WordQuizMode.WordToMeaning, 1 => WordQuizMode.MeaningToWord, 2 => WordQuizMode.Mixed, _ => null };
         if (mode is not { } m) return;

@@ -64,7 +64,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
         var page = new LinearLayout(Ctx) { Orientation = Orientation.Vertical };
         page.SetPadding(Ui.S(12), Ui.S(6), Ui.S(12), Ui.S(6));
         page.AddView(top, Ui.Lp(-1, -2));
-        page.AddView(Text("급수 단계는 그 급수에서 새로 배우는 한자, 천자문 단계는 천자문 차례대로 80자씩이에요. 칸을 누르면 뜻과 소리를 볼 수 있어요.", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
+        page.AddView(Text("급수 단계는 그 급수에서 새로 배우는 한자, 천자문 단계는 천자문 1000자를 차례대로 보여 줘요. 칸을 누르면 뜻과 소리를 볼 수 있어요.", 12f, AppTheme.SubText, gravity: GravityFlags.Left), Ui.Lp(-1, -2));
         page.AddView(body, Ui.Lp(-1, 0, 1));
         page.AddView(bottom, Ui.Lp(-1, -2));
         SetLevel(levelIndex);
@@ -76,7 +76,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
     {
         if (levels.Count == 0) return;
         var level = levels[levelIndex];
-        Dialogs.Ask(Ctx, "한자 퀴즈", $"{level.Name} 한자로 어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)", choice =>
+        Dialogs.Ask(Ctx, "한자 퀴즈", $"{level.Name} 한자로 어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)", choice =>
         {
             HanjaQuizMode? mode = choice switch
             {
@@ -90,7 +90,7 @@ public sealed class HanjaLevelPage(MainActivity host) : Page(host)
     }
 
     /// <summary>사자성어 퀴즈 방식 고르기: 한자 + 한글 → 뜻 · 한자 → 뜻 · 뜻 → 사자성어 · 섞어서</summary>
-    void StartIdiomQuiz() => Dialogs.Ask(Ctx, "사자성어 퀴즈", "어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)",
+    void StartIdiomQuiz() => Dialogs.Ask(Ctx, "사자성어 퀴즈", "어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)",
         choice => { if (choice >= 0) Navigator.Show(new IdiomQuizPage(Host, IdiomQuiz.Modes[choice])); },
         ("한자 · 한글 보고 뜻", AppTheme.StartButton), ("한자만 보고 뜻", AppTheme.ContinueButton), ("뜻 보고 사자성어", AppTheme.TodayButton), ("섞어서", AppTheme.SettingsButton));
 

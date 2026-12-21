@@ -6,7 +6,7 @@ using SelfStudy.Gui.Dictionary;
 namespace SelfStudy.Gui.Hanja;
 
 /// <summary>
-/// 한자 공부 (단계 단위): 급수 단계 = 그 급수에서 새로 배우는 한자 (8급 50자, 7급Ⅱ 50자 …), 그 뒤에 천자문 묶음 단계 (80자씩).
+/// 한자 공부 (단계 단위): 급수 단계 = 그 급수에서 새로 배우는 한자 (8급 50자, 7급Ⅱ 50자 …), 그 뒤에 천자문 단계 (1000자 한 번에).
 /// 칸을 누르면 오른쪽에 한자 카드, ◀ 이전 글자 · 다음 글자 ▶ 로 차례로. 마지막으로 본 단계는 기억.
 /// 퀴즈 풀기 = 그 단계 한자 퀴즈, 사자성어 퀴즈 = 사자성어 전체에서
 /// </summary>
@@ -54,7 +54,7 @@ public sealed class HanjaLevelPage : StudyPage
 
         var layout = Ui.Stack(0, 0, 100, 0);
         layout.Controls.Add(top, 0, 0);
-        layout.Controls.Add(Ui.Label("급수 단계는 그 급수에서 새로 배우는 한자, 천자문 단계는 천자문 차례대로 80자씩이에요. 칸을 누르면 뜻과 소리를 볼 수 있어요.", 12f, Theme.SubText, align: ContentAlignment.MiddleLeft), 0, 1);
+        layout.Controls.Add(Ui.Label("급수 단계는 그 급수에서 새로 배우는 한자, 천자문 단계는 천자문 1000자를 차례대로 보여 줘요. 칸을 누르면 뜻과 소리를 볼 수 있어요.", 12f, Theme.SubText, align: ContentAlignment.MiddleLeft), 0, 1);
         layout.Controls.Add(body, 0, 2);
         layout.Controls.Add(bottom, 0, 3);
         Controls.Add(layout);
@@ -74,7 +74,7 @@ public sealed class HanjaLevelPage : StudyPage
     {
         if (levelBox.SelectedIndex < 0) return;
         var level = levels[levelBox.SelectedIndex];
-        int choice = ChoiceForm.Ask(FindForm(), "한자 퀴즈", $"{level.Name} 한자로 어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)",
+        int choice = ChoiceForm.Ask(FindForm(), "한자 퀴즈", $"{level.Name} 한자로 어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)",
             ("한자 보고 뜻 · 음 고르기", Theme.StartButton), ("뜻 · 음 보고 한자 고르기", Theme.ContinueButton), ("섞어서", Theme.SettingsButton));
         HanjaQuizMode? mode = choice switch
         {
@@ -89,7 +89,7 @@ public sealed class HanjaLevelPage : StudyPage
     /// <summary>사자성어 퀴즈 방식 고르기: 한자 + 한글 → 뜻 · 한자 → 뜻 · 뜻 → 사자성어 · 섞어서</summary>
     void StartIdiomQuiz()
     {
-        int choice = ChoiceForm.Ask(FindForm(), "사자성어 퀴즈", "어떤 퀴즈를 풀어 볼까요? (보기 4개 중에서 골라요)",
+        int choice = ChoiceForm.Ask(FindForm(), "사자성어 퀴즈", "어떤 퀴즈를 풀어 볼까요?\n(보기 4개 중에서 골라요)",
             ("한자 · 한글 보고 뜻", Theme.StartButton), ("한자만 보고 뜻", Theme.ContinueButton), ("뜻 보고 사자성어", Theme.TodayButton), ("섞어서", Theme.SettingsButton));
         if (choice >= 0) Navigator.Show(new IdiomQuizPage(Services, IdiomQuiz.Modes[choice]));
     }
